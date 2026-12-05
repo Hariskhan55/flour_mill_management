@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fms_dealer_outstanding_list" model="ir.ui.view">
+        <field name="name">fms.dealer.outstanding.list</field>
+        <field name="model">fms.dealer.outstanding</field>
+        <field name="arch" type="xml">
+            <list string="Dealer Outstanding" create="false" edit="false" delete="false"
+                  decoration-danger="overdue_amount &gt; 0">
+                <field name="partner_id"/>
+                <field name="fms_partner_role" optional="show"/>
+                <field name="receivable_amount" sum="Total"/>
+                <field name="payable_amount" sum="Total"/>
+                <field name="net_amount" sum="Total" optional="hide"/>
+                <field name="not_due_amount" sum="Total" optional="show"/>
+                <field name="due_1_30" sum="Total" optional="show"/>
+                <field name="due_31_60" sum="Total" optional="show"/>
+                <field name="due_61_90" sum="Total" optional="show"/>
+                <field name="due_90_plus" sum="Total" optional="show"/>
+                <field name="overdue_amount" sum="Total"/>
+                <field name="oldest_due_date"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+                <button name="action_open_ledger" type="object" string="Ledger" icon="fa-book"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fms_dealer_outstanding_pivot" model="ir.ui.view">
+        <field name="name">fms.dealer.outstanding.pivot</field>
+        <field name="model">fms.dealer.outstanding</field>
+        <field name="arch" type="xml">
+            <pivot string="Dealer Outstanding">
+                <field name="partner_id" type="row"/>
+                <field name="receivable_amount" type="measure"/>
+                <field name="overdue_amount" type="measure"/>
+                <field name="payable_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fms_dealer_outstanding_search" model="ir.ui.view">
+        <field name="name">fms.dealer.outstanding.search</field>
+        <field name="model">fms.dealer.outstanding</field>
+        <field name="arch" type="xml">
+            <search string="Dealer Outstanding">
+                <field name="partner_id"/>
+                <filter name="overdue" string="Overdue" domain="[('overdue_amount', '&gt;', 0)]"/>
+                <filter name="receivable" string="Dealers Owe Us" domain="[('receivable_amount', '&gt;', 0)]"/>
+                <filter name="payable" string="We Owe Dealers" domain="[('payable_amount', '&gt;', 0)]"/>
+                <filter name="over_90" string="Over 90 Days" domain="[('due_90_plus', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_by_role" string="Dealer Type" context="{'group_by': 'fms_partner_role'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fms_dealer_outstanding" model="ir.actions.act_window">
+        <field name="name">Dealer Outstanding &amp; Overdue</field>
+        <field name="res_model">fms.dealer.outstanding</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_fms_dealer_outstanding_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No outstanding balances</p>
+            <p>Every dealer with an unpaid invoice or bill, with overdue ageing, so no credit is ever missed.</p>
+        </field>
+    </record>
+
+    <!-- Ledger button on the dealer form -->
+    <record id="view_partner_form_inherit_fms_accounting" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.fms.accounting</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="fms_base.view_partner_form_inherit_fms_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='fms_dealer_right']" position="inside">
+                <button name="action_fms_open_ledger" type="object" string="Open Dealer Ledger"
+                        class="btn-secondary" icon="fa-book" colspan="2"
+                        groups="account.group_account_invoice"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

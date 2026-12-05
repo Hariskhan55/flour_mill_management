@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fms_payslip" model="ir.actions.report">
+        <field name="name">Payslip</field>
+        <field name="model">fms.payslip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fms_hr.report_fms_payslip_document</field>
+        <field name="report_file">fms_hr.report_fms_payslip_document</field>
+        <field name="print_report_name">'Payslip - %s - %s' % (object.employee_id.name, object.period_display)</field>
+        <field name="binding_model_id" ref="model_fms_payslip"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

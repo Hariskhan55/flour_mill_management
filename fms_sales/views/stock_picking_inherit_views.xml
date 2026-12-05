@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_fms_sales" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.fms.sales</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_fms_print_bilty" type="object" string="Print Bilty"
+                        invisible="picking_type_code != 'outgoing' or state == 'cancel'"/>
+            </xpath>
+            <xpath expr="//page[@name='extra']" position="before">
+                <page string="Bilty" name="fms_bilty" invisible="picking_type_code != 'outgoing'">
+                    <group>
+                        <group>
+                            <field name="bilty_number" placeholder="Given automatically when validated"/>
+                            <field name="bilty_date"/>
+                            <field name="transporter_name"/>
+                            <field name="bilty_destination"/>
+                        </group>
+                        <group>
+                            <field name="bilty_vehicle_number"/>
+                            <field name="bilty_driver_name"/>
+                            <field name="bilty_driver_contact"/>
+                            <field name="fms_currency_id" invisible="1"/>
+                            <field name="freight_amount"/>
+                            <field name="freight_paid_by"/>
+                            <field name="fms_bag_count"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_inherit_fms_sales" model="ir.ui.view">
+        <field name="name">stock.picking.list.inherit.fms.sales</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="bilty_number" optional="show"/>
+                <field name="bilty_vehicle_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_fms_deliveries" model="ir.actions.act_window">
+        <field name="name">Deliveries &amp; Bilty</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'outgoing')]</field>
+        <field name="context">{'contact_display': 'partner_address', 'restricted_picking_type_code': 'outgoing'}</field>
+    </record>
+</odoo>

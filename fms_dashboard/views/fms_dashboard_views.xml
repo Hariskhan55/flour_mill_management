@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Odoo Community has no owner dashboard of its own, so the mill's overview
+    gets its own app in the drawer, and the mill-wide reports hang under it.
+    The root menu carries no groups: Odoo hides it by itself for a user who can
+    reach none of its children.
+-->
+<odoo>
+    <record id="action_fms_dashboard" model="ir.actions.client">
+        <field name="name">Flour Mill Dashboard</field>
+        <field name="tag">fms_dashboard</field>
+    </record>
+
+    <menuitem id="menu_fms_root" name="Flour Mill"
+              web_icon="fms_dashboard,static/description/icon.png"
+              sequence="50"/>
+
+    <menuitem id="menu_fms_dashboard" name="Dashboard"
+              parent="menu_fms_root" action="action_fms_dashboard"
+              sequence="10" groups="fms_base.group_fms_admin,fms_base.group_fms_accountant"/>
+
+    <!-- The reports that read across Manufacturing, Inventory and Accounting
+         and so belong to none of those apps on their own. -->
+    <menuitem id="menu_fms_reporting" name="Reporting"
+              parent="menu_fms_root" sequence="80"/>
+
+    <menuitem id="menu_fms_audit_log" name="Activity Log"
+              parent="menu_fms_root" action="fms_base.action_fms_audit_log"
+              sequence="90" groups="fms_base.group_fms_admin"/>
+</odoo>

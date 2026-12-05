@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit weighbridge entry form to add stock receipt button and lot link -->
+    <record id="view_fms_weighbridge_entry_form_inherit_wheat_stock" model="ir.ui.view">
+        <field name="name">fms.weighbridge.entry.form.inherit.wheat.stock</field>
+        <field name="model">fms.weighbridge.entry</field>
+        <field name="inherit_id" ref="fms_weighbridge.view_fms_weighbridge_entry_form"/>
+        <field name="arch" type="xml">
+            <!-- Add button in header, visible only when confirmed -->
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_update_stock_receipt"
+                        type="object"
+                        string="Update Stock Receipt"
+                        class="oe_highlight"
+                        invisible="state != 'confirmed'"
+                        confirm="This will create or update the stock lot and move line on the linked receipt. Continue?"/>
+            </xpath>
+            <!-- Show linked lot field before notes -->
+            <xpath expr="//field[@name='notes']" position="before">
+                <field name="stock_lot_id" readonly="1" invisible="stock_lot_id == False"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

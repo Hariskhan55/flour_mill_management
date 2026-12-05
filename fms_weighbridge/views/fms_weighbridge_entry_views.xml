@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_fms_weighbridge_entry_form" model="ir.ui.view">
+        <field name="name">fms.weighbridge.entry.form</field>
+        <field name="model">fms.weighbridge.entry</field>
+        <field name="arch" type="xml">
+            <form string="Weighbridge Entry">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state == 'cancelled'"/>
+                    <button name="%(action_report_weighbridge_slip)d" type="action" string="Print Slip"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="purchase_order_id"
+                                   options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="supplier_type" readonly="1"/>
+                            <field name="operator_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_number" readonly="state != 'draft'"/>
+                            <field name="driver_name" readonly="state != 'draft'"/>
+                            <field name="driver_contact" readonly="state != 'draft'"/>
+                            <field name="driver_cnic" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Weight Details">
+                        <group>
+                            <field name="weight_uom_id" options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="gross_weight" readonly="state != 'draft'"/>
+                            <field name="entry_date" readonly="state != 'draft'"/>
+                            <field name="tare_weight" readonly="state != 'draft'"/>
+                            <field name="tare_date" readonly="state != 'draft'"/>
+                            <field name="deduction_weight" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="net_weight" readonly="1" class="fw-bold"/>
+                            <field name="net_weight_kg" readonly="1"/>
+                            <field name="bag_count" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Quality Check">
+                        <group>
+                            <field name="moisture_percentage" readonly="state != 'draft'"/>
+                            <field name="impurity_percentage" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="quality_grade" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_fms_weighbridge_entry_list" model="ir.ui.view">
+        <field name="name">fms.weighbridge.entry.list</field>
+        <field name="model">fms.weighbridge.entry</field>
+        <field name="arch" type="xml">
+            <list string="Weighbridge Entries" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="entry_date"/>
+                <field name="purchase_order_id"/>
+                <field name="partner_id"/>
+                <field name="vehicle_number"/>
+                <field name="gross_weight" sum="Total Gross"/>
+                <field name="tare_weight" sum="Total Tare"/>
+                <field name="net_weight" sum="Total Net"/>
+                <field name="weight_uom_id"/>
+                <field name="net_weight_kg" sum="Total Net (kg)" optional="show"/>
+                <field name="quality_grade" optional="show"/>
+                <field name="moisture_percentage" optional="hide" avg="Avg Moisture"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
+                       decoration-info="state == 'draft'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_fms_weighbridge_entry_search" model="ir.ui.view">
+        <field name="name">fms.weighbridge.entry.search</field>
+        <field name="model">fms.weighbridge.entry</field>
+        <field name="arch" type="xml">
+            <search string="Search Weighbridge Entries">
+                <field name="name"/>
+                <field name="vehicle_number"/>
+                <field name="purchase_order_id"/>
+                <field name="partner_id"/>
+                <field name="operator_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="filter_entry_date" string="Weighing Date" date="entry_date"/>
+                <filter name="group_by_supplier" string="Supplier" context="{'group_by': 'partner_id'}" groups="base.group_user"/>
+                <filter name="group_by_purchase_order" string="Purchase Order" context="{'group_by': 'purchase_order_id'}" groups="base.group_user"/>
+                <filter name="group_by_state" string="Status" context="{'group_by': 'state'}" groups="base.group_user"/>
+                <filter name="group_by_date" string="Weighing Date" context="{'group_by': 'entry_date:day'}" groups="base.group_user"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fms_weighbridge_entry" model="ir.actions.act_window">
+        <field name="name">Weighbridge Entries</field>
+        <field name="res_model">fms.weighbridge.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fms_weighbridge_entry_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">
+                Create a new weighbridge (kanta) entry
+            </p>
+            <p>
+                Record the gross, tare, and net weight of each vehicle carrying wheat
+                to the mill, linked to its purchase order.
+            </p>
+        </field>
+    </record>
+
+    <!--
+        A weighbridge has no counterpart anywhere in Odoo, so Kanta gets its
+        own app rather than hiding inside Purchase. The operator therefore no
+        longer needs the Purchase app at all.
+    -->
+    <record id="purchase.menu_purchase_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(3, ref('fms_base.group_fms_kanta_operator'))]"/>
+    </record>
+
+    <menuitem id="menu_fms_kanta_root"
+              name="Kanta"
+              web_icon="fms_weighbridge,static/description/icon.png"
+              sequence="52"/>
+
+    <menuitem id="menu_fms_weighbridge_entry"
+              name="Weighbridge Entries"
+              parent="menu_fms_kanta_root"
+              action="action_fms_weighbridge_entry"
+              sequence="10"
+              groups="fms_base.group_fms_kanta_operator,fms_base.group_fms_accountant"/>
+
+</odoo>

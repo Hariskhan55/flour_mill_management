@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="fms_dashboard.Dashboard">
+        <div class="o_fms_dashboard o_action h-100 overflow-auto">
+            <div t-if="state.loading" class="p-4 text-muted">Loading...</div>
+            <div t-else="" class="container-fluid py-3">
+                <t t-set="d" t-value="state.data"/>
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h2 class="mb-0">Flour Mill Dashboard</h2>
+                        <div class="text-muted"><t t-esc="d.company"/> · <t t-esc="d.today"/></div>
+                    </div>
+                    <button class="btn btn-secondary" t-on-click="() => this.load()">
+                        <i class="fa fa-refresh me-1"/>Refresh
+                    </button>
+                </div>
+
+                <!-- Alerts: icon + label + text, never colour alone -->
+                <div t-foreach="d.alerts" t-as="alert" t-key="alert_index"
+                     t-attf-class="o_fms_alert o_fms_alert_{{ alert.level }} mb-2">
+                    <i t-attf-class="fa {{ alertIcon(alert.level) }} me-2"/>
+                    <strong class="me-2" t-esc="alertLabel(alert.level)"/>
+                    <span t-esc="alert.text"/>
+                </div>
+
+                <!-- Headline tiles -->
+                <div class="o_fms_tiles my-3">
+                    <div t-if="'wheat_stock_kg' in d" class="o_fms_tile" t-on-click="() => this.open('fms_wheat_stock.action_fms_wheat_stock')">
+                        <div class="o_fms_tile_label">Wheat in Godown</div>
+                        <div class="o_fms_tile_value" t-esc="kg(d.wheat_stock_kg)"/>
+                        <div class="o_fms_tile_sub" t-if="d.wheat_min_kg">Minimum <t t-esc="kg(d.wheat_min_kg)"/></div>
+                    </div>
+                    <div t-if="'kanta_trucks_today' in d" class="o_fms_tile" t-on-click="() => this.open('fms_weighbridge.action_fms_weighbridge_entry')">
+                        <div class="o_fms_tile_label">Wheat Received Today</div>
+                        <div class="o_fms_tile_value" t-esc="kg(d.kanta_wheat_today_kg)"/>
+                        <div class="o_fms_tile_sub"><t t-esc="d.kanta_trucks_today"/> truck(s) weighed</div>
+                    </div>
+                    <div t-if="d.production_today" class="o_fms_tile" t-on-click="() => this.open('fms_production.action_fms_daily_production_report')">
+                        <div class="o_fms_tile_label">Production Today</div>
+                        <div class="o_fms_tile_value" t-esc="kg(d.production_today.output)"/>
+                        <div class="o_fms_tile_sub">from <t t-esc="kg(d.production_today.wheat)"/> wheat</div>
+                    </div>
+                    <div t-if="d.production_today" class="o_fms_tile" t-on-click="() => this.open('fms_production.action_fms_yield_report')">
+                        <div class="o_fms_tile_label">Yield Today</div>
+                        <div class="o_fms_tile_value" t-esc="pct(d.production_today.yield)"/>
+                        <div class="o_fms_tile_sub">This month <t t-esc="pct(d.production_month.yield)"/></div>
+                    </div>
+                    <div t-if="'sales_today' in d" class="o_fms_tile" t-on-click="() => this.open('sale.action_orders')">
+                        <div class="o_fms_tile_label">Sales Today</div>
+                        <div class="o_fms_tile_value" t-esc="money(d.sales_today)"/>
+                        <div class="o_fms_tile_sub">This month <t t-esc="money(d.sales_month)"/></div>
+                    </div>
+                    <div t-if="'cash_balance' in d" class="o_fms_tile" t-on-click="() => this.open('fms_accounting.action_fms_cash_book_wizard')">
+                        <div class="o_fms_tile_label">Cash in Hand</div>
+                        <div class="o_fms_tile_value" t-esc="money(d.cash_balance)"/>
+                        <div class="o_fms_tile_sub">Bank <t t-esc="money(d.bank_balance)"/></div>
+                    </div>
+                    <div t-if="'receivable' in d" class="o_fms_tile" t-on-click="() => this.open('fms_accounting.action_fms_dealer_outstanding')">
+                        <div class="o_fms_tile_label">Dealers Owe Us</div>
+                        <div class="o_fms_tile_value" t-esc="money(d.receivable)"/>
+                        <div class="o_fms_tile_sub">Overdue <t t-esc="money(d.overdue)"/></div>
+                    </div>
+                    <div t-if="'payable' in d" class="o_fms_tile" t-on-click="() => this.open('fms_accounting.action_fms_dealer_outstanding')">
+                        <div class="o_fms_tile_label">We Owe Suppliers</div>
+                        <div class="o_fms_tile_value" t-esc="money(d.payable)"/>
+                    </div>
+                    <div t-if="'expenses_month' in d" class="o_fms_tile" t-on-click="() => this.open('fms_accounting.action_fms_expense_summary')">
+                        <div class="o_fms_tile_label">Expenses This Month</div>
+                        <div class="o_fms_tile_value" t-esc="money(d.expenses_month)"/>
+                        <div class="o_fms_tile_sub">Payroll <t t-esc="money(d.payroll_month)"/></div>
+                    </div>
+                    <div t-if="'open_repairs' in d" class="o_fms_tile" t-on-click="() => this.open('fms_maintenance.action_fms_machine_cost_report')">
+                        <div class="o_fms_tile_label">Machine Downtime This Month</div>
+                        <div class="o_fms_tile_value" t-esc="hours(d.downtime_month)"/>
+                        <div class="o_fms_tile_sub">Repairs <t t-esc="money(d.repair_cost_month)"/> · <t t-esc="d.open_repairs"/> open</div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div t-if="d.production_last_days" class="col-lg-6">
+                        <div class="o_fms_panel">
+                            <h5>Last 7 Days: Wheat Used vs Output</h5>
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Date</th><th class="text-end">Wheat</th><th class="text-end">Output</th><th class="text-end">Wastage</th><th class="text-end">Yield</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="d.production_last_days" t-as="day" t-key="day.date">
+                                        <td t-esc="day.date"/>
+                                        <td class="text-end" t-esc="kg(day.wheat)"/>
+                                        <td class="text-end" t-esc="kg(day.output)"/>
+                                        <td class="text-end" t-esc="kg(day.wastage)"/>
+                                        <td class="text-end" t-esc="pct(day.yield)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div t-if="d.production_today_by_product" class="col-lg-6">
+                        <div class="o_fms_panel">
+                            <h5>Today's Output by Product</h5>
+                            <div t-if="!d.production_today_by_product.length" class="text-muted">Nothing logged yet today.</div>
+                            <div t-foreach="d.production_today_by_product" t-as="row" t-key="row_index" class="o_fms_bar_row">
+                                <div class="o_fms_bar_label" t-esc="row.product"/>
+                                <div class="o_fms_bar_track"><div class="o_fms_bar" t-att-style="barWidth(row.qty, d.production_today_by_product, 'qty')"/></div>
+                                <div class="o_fms_bar_value" t-esc="kg(row.qty)"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div t-if="d.finished_stock" class="col-lg-6">
+                        <div class="o_fms_panel">
+                            <h5>Finished Goods Stock</h5>
+                            <div t-if="!d.finished_stock.length" class="text-muted">No finished goods in stock.</div>
+                            <div t-foreach="d.finished_stock" t-as="row" t-key="row_index" class="o_fms_bar_row">
+                                <div class="o_fms_bar_label" t-esc="row.product"/>
+                                <div class="o_fms_bar_track"><div class="o_fms_bar" t-att-style="barWidth(row.qty, d.finished_stock, 'qty')"/></div>
+                                <div class="o_fms_bar_value" t-esc="kg(row.qty)"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div t-if="d.wheat_by_grade" class="col-lg-6">
+                        <div class="o_fms_panel">
+                            <h5>Wheat Stock by Grade</h5>
+                            <div t-if="!d.wheat_by_grade.length" class="text-muted">No wheat in stock.</div>
+                            <div t-foreach="d.wheat_by_grade" t-as="row" t-key="row_index" class="o_fms_bar_row">
+                                <div class="o_fms_bar_label" t-esc="row.label"/>
+                                <div class="o_fms_bar_track"><div class="o_fms_bar" t-att-style="barWidth(row.qty, d.wheat_by_grade, 'qty')"/></div>
+                                <div class="o_fms_bar_value" t-esc="kg(row.qty)"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div t-if="d.purchase_comparison" class="col-lg-6">
+                        <div class="o_fms_panel">
+                            <h5>Government vs Open Market (This Month)</h5>
+                            <div t-if="!d.purchase_comparison.length" class="text-muted">No confirmed purchases this month.</div>
+                            <table t-else="" class="table table-sm mb-0">
+                                <thead><tr><th>Market</th><th class="text-end">Quantity</th><th class="text-end">Amount</th><th class="text-end">Avg Rate / kg</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="d.purchase_comparison" t-as="row" t-key="row_index">
+                                        <td t-esc="row.market"/>
+                                        <td class="text-end" t-esc="kg(row.qty)"/>
+                                        <td class="text-end" t-esc="money(row.amount)"/>
+                                        <td class="text-end" t-esc="money(row.avg_rate)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div t-if="d.top_overdue" class="col-lg-6">
+                        <div class="o_fms_panel">
+                            <h5>Most Overdue Dealers</h5>
+                            <div t-if="!d.top_overdue.length" class="text-muted">No overdue dealer payments.</div>
+                            <table t-else="" class="table table-sm mb-0">
+                                <thead><tr><th>Dealer</th><th class="text-end">Overdue</th><th>Oldest Due</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="d.top_overdue" t-as="row" t-key="row_index">
+                                        <td t-esc="row.partner"/>
+                                        <td class="text-end" t-esc="money(row.amount)"/>
+                                        <td t-esc="row.since"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

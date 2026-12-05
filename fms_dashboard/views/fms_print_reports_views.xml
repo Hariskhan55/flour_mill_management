@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fms_stock_report_wizard_form" model="ir.ui.view">
+        <field name="name">fms.stock.report.wizard.form</field>
+        <field name="model">fms.stock.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Stock Report">
+                <group>
+                    <field name="include_value" groups="stock.group_stock_manager"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_fms_stock_report_wizard" model="ir.actions.act_window">
+        <field name="name">Stock Report (Raw &amp; Finished)</field>
+        <field name="res_model">fms.stock.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_fms_daily_production_wizard_form" model="ir.ui.view">
+        <field name="name">fms.daily.production.wizard.form</field>
+        <field name="model">fms.daily.production.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Daily Production Report">
+                <group>
+                    <field name="date"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_fms_daily_production_wizard" model="ir.actions.act_window">
+        <field name="name">Print Daily Production Report</field>
+        <field name="res_model">fms.daily.production.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!--
+        Flour Mill > Reporting. Each of these reads across Manufacturing,
+        Inventory and Accounting at once, so it sits in the mill's own app a
+        single time instead of being repeated in each of them, where Odoo's own
+        menu groups would have hidden it from half the people who need it.
+    -->
+    <menuitem id="menu_fms_report_daily_production" name="Daily Production Report"
+              parent="menu_fms_reporting" action="fms_production.action_fms_daily_production_report"
+              sequence="10" groups="mrp.group_mrp_user,fms_base.group_fms_accountant,fms_base.group_fms_admin"/>
+    <menuitem id="menu_fms_report_yield" name="Wheat Used vs Output (Yield %)"
+              parent="menu_fms_reporting" action="fms_production.action_fms_yield_report"
+              sequence="11" groups="mrp.group_mrp_user,fms_base.group_fms_accountant,fms_base.group_fms_admin"/>
+    <menuitem id="menu_fms_report_daily_production_print" name="Print Daily Production Report"
+              parent="menu_fms_reporting" action="action_fms_daily_production_wizard"
+              sequence="12" groups="mrp.group_mrp_user,fms_base.group_fms_accountant,fms_base.group_fms_admin"/>
+    <menuitem id="menu_fms_report_stock_print" name="Stock Report (Raw &amp; Finished)"
+              parent="menu_fms_reporting" action="action_fms_stock_report_wizard"
+              sequence="13" groups="stock.group_stock_user,fms_base.group_fms_accountant,fms_base.group_fms_admin"/>
+</odoo>

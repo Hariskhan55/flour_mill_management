@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Wheat in the godown is ordinary Odoo stock, so the godown screens sit in
+    Odoo's own Inventory app. Minimum stock rules and the inventory settings
+    are Odoo's own menus and are not repeated here.
+-->
+<odoo>
+    <!-- Inventory > Products -->
+    <menuitem id="menu_fms_wheat_stock" name="Wheat Stock (Godown)"
+              parent="stock.menu_stock_inventory_control" action="action_fms_wheat_stock"
+              sequence="11" groups="stock.group_stock_user"/>
+    <menuitem id="menu_fms_wheat_lots" name="Wheat Lots (Trucks)"
+              parent="stock.menu_stock_inventory_control" action="action_fms_wheat_lots"
+              sequence="12" groups="stock.group_stock_user"/>
+
+    <!-- Inventory > Operations -->
+    <menuitem id="menu_fms_wheat_receipts" name="Wheat Receipts"
+              parent="stock.menu_stock_warehouse_mgmt" action="action_fms_wheat_receipts"
+              sequence="11" groups="stock.group_stock_user"/>
+</odoo>

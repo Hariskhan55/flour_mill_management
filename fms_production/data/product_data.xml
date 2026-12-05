@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Wheat-based products (document section 2). Names vary by mill: rename them
+    freely, the system tracks them the same way. Products that come out of
+    milling are lot-tracked, the lot being the milling batch, so every kilogram
+    can be traced from the kanta slip to the dealer it was sold to.
+-->
+<odoo noupdate="1">
+    <record id="product_atta" model="product.product">
+        <field name="name">Atta (Whole Wheat Flour)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_finished_goods"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">The mill's main product - full wheat flour. Everyday roti/naan flour, retail and wholesale bags.</field>
+    </record>
+
+    <record id="product_chakki_atta" model="product.product">
+        <field name="name">Fine Atta / Chakki Atta</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_finished_goods"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">A finer grade of atta, often stone-ground. Premium retail, branded bags.</field>
+    </record>
+
+    <record id="product_maida" model="product.product">
+        <field name="name">Maida (Refined Flour)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_finished_goods"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Fine white flour with bran and germ removed. Bakeries, naan shops, sweets.</field>
+    </record>
+
+    <record id="product_suji" model="product.product">
+        <field name="name">Suji / Rava (Fine Semolina)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_finished_goods"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Finely ground semolina. Desserts, halwa, bakery items.</field>
+    </record>
+
+    <record id="product_suji_coarse" model="product.product">
+        <field name="name">Suji / Rava (Coarse Semolina)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_finished_goods"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Coarsely ground semolina. Desserts, halwa, bakery items.</field>
+    </record>
+
+    <record id="product_chokar" model="product.product">
+        <field name="name">Chokar (Wheat Bran)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_bran"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">The outer skin of wheat, removed during milling. Animal and poultry feed.</field>
+    </record>
+
+    <record id="product_chokar_barreek" model="product.product">
+        <field name="name">Chokar Barreek (Fine Bran)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_bran"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Finely sifted bran, smaller in size. Premium feed mix.</field>
+    </record>
+
+    <record id="product_chokar_moti" model="product.product">
+        <field name="name">Chokar Moti (Coarse Bran)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_bran"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Coarser bran, higher in fibre. Bulk animal feed.</field>
+    </record>
+
+    <record id="product_dalia" model="product.product">
+        <field name="name">Dalia / Lapsi (Cracked Wheat)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="product_category_bran"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Broken wheat, not ground into flour. Porridge, health food, retail.</field>
+    </record>
+
+    <record id="product_kal" model="product.product">
+        <field name="name">Kal (Tailings)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="fms_cleaning.product_category_byproducts"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Coarse leftover material after sifting. Low-grade feed.</field>
+    </record>
+
+    <record id="product_wheat_germ" model="product.product">
+        <field name="name">Wheat Germ</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="categ_id" ref="fms_cleaning.product_category_byproducts"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">The nutrient-rich part of the wheat grain. Health food market.</field>
+    </record>
+
+    <record id="product_wanda" model="product.product">
+        <field name="name">Wanda (Mixed Feed)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">none</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_ids" eval="[(6, 0, [ref('fms_base.uom_bag_10'), ref('fms_base.uom_bag_20'), ref('fms_base.uom_bag_50'), ref('fms_base.uom_bag_100')])]"/>
+        <field name="categ_id" ref="fms_cleaning.product_category_byproducts"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">A blend of chokar, kal and refraction sold together. Livestock and poultry feed.</field>
+    </record>
+
+</odoo>

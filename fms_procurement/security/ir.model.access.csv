@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_order_fms_kanta,purchase.order.fms.kanta,purchase.model_purchase_order,fms_base.group_fms_kanta_operator,1,0,0,0
+access_purchase_order_line_fms_kanta,purchase.order.line.fms.kanta,purchase.model_purchase_order_line,fms_base.group_fms_kanta_operator,1,0,0,0

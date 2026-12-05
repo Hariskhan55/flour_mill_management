@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Read-only stock views used by the Flour Mill menus -->
+    <record id="view_fms_stock_quant_list" model="ir.ui.view">
+        <field name="name">stock.quant.list.fms</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Stock" create="false" edit="false" delete="false">
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="fms_quality_grade" optional="show"/>
+                <field name="quantity" sum="Total Quantity"/>
+                <field name="reserved_quantity" optional="hide" sum="Total Reserved"/>
+                <field name="product_uom_id" string="Unit"/>
+                <field name="value" optional="show" sum="Total Value" groups="stock.group_stock_manager"/>
+                <field name="currency_id" column_invisible="1" groups="stock.group_stock_manager"/>
+                <field name="company_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fms_stock_quant_pivot" model="ir.ui.view">
+        <field name="name">stock.quant.pivot.fms</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot string="Stock">
+                <field name="product_id" type="row"/>
+                <field name="location_id" type="col"/>
+                <field name="quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fms_stock_quant_search" model="ir.ui.view">
+        <field name="name">stock.quant.search.fms</field>
+        <field name="model">stock.quant</field>
+        <field name="inherit_id" ref="stock.quant_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="fms_grade_a" string="Grade A" domain="[('fms_quality_grade', '=', 'a')]"/>
+                <filter name="fms_grade_b" string="Grade B" domain="[('fms_quality_grade', '=', 'b')]"/>
+                <filter name="fms_grade_c" string="Grade C" domain="[('fms_quality_grade', '=', 'c')]"/>
+                <filter name="fms_group_by_grade" string="Quality Grade"
+                        context="{'group_by': 'fms_quality_grade'}"/>
+                <filter name="fms_group_by_product" string="Product"
+                        context="{'group_by': 'product_id'}"/>
+                <filter name="fms_group_by_category" string="Product Category"
+                        context="{'group_by': 'fms_categ_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_fms_wheat_stock" model="ir.actions.act_window">
+        <field name="name">Wheat Stock (Godown)</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_fms_stock_quant_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_fms_stock_quant_pivot')})]"/>
+        <field name="domain" eval="[('product_id.product_tmpl_id', '=', ref('product_wheat_raw_material')), ('location_id.usage', '=', 'internal')]"/>
+        <field name="context">{'search_default_fms_group_by_grade': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No wheat in stock</p>
+            <p>Wheat arrives here from purchase receipts and leaves for washing and milling.</p>
+        </field>
+    </record>
+
+    <record id="action_fms_wheat_lots" model="ir.actions.act_window">
+        <field name="name">Wheat Lots (Trucks)</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="[('product_id.product_tmpl_id', '=', ref('product_wheat_raw_material'))]"/>
+    </record>
+
+    <record id="action_fms_wheat_receipts" model="ir.actions.act_window">
+        <field name="name">Wheat Receipts</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'incoming')]</field>
+        <field name="context">{'contact_display': 'partner_address', 'restricted_picking_type_code': 'incoming'}</field>
+    </record>
+</odoo>

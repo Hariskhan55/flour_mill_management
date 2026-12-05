@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_weighbridge_slip_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Weighbridge (Kanta) Slip</h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Slip No.:</strong> <span t-field="o.name"/><br/>
+                                <strong>Arrival (Gross):</strong> <span t-field="o.entry_date"/><br/>
+                                <strong>Departure (Tare):</strong> <span t-field="o.tare_date"/><br/>
+                                <strong>Purchase Order:</strong> <span t-field="o.purchase_order_id.name"/><br/>
+                                <strong>Supplier:</strong> <span t-field="o.partner_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Vehicle Number:</strong> <span t-field="o.vehicle_number"/><br/>
+                                <strong>Driver Name:</strong> <span t-field="o.driver_name"/><br/>
+                                <strong>Driver Contact:</strong> <span t-field="o.driver_contact"/><br/>
+                                <strong>Driver CNIC:</strong> <span t-field="o.driver_cnic"/><br/>
+                                <strong>Kanta Operator:</strong> <span t-field="o.operator_id.name"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered mt-4">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Gross Weight</th>
+                                    <th>Tare Weight</th>
+                                    <th>Deduction</th>
+                                    <th>Net Weight</th>
+                                    <th>Unit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="text-center">
+                                    <td><span t-field="o.gross_weight"/></td>
+                                    <td><span t-field="o.tare_weight"/></td>
+                                    <td><span t-field="o.deduction_weight"/></td>
+                                    <td><strong><span t-field="o.net_weight"/></strong></td>
+                                    <td><span t-field="o.weight_uom_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-bordered">
+                            <tr>
+                                <td><strong>Net Weight (kg):</strong> <span t-field="o.net_weight_kg"/></td>
+                                <td><strong>Bags:</strong> <span t-field="o.bag_count"/></td>
+                                <td><strong>Moisture:</strong> <span t-field="o.moisture_percentage"/> %</td>
+                                <td><strong>Impurity:</strong> <span t-field="o.impurity_percentage"/> %</td>
+                                <td><strong>Grade:</strong> <span t-field="o.quality_grade"/></td>
+                            </tr>
+                        </table>
+
+                        <p t-if="o.notes">
+                            <strong>Notes:</strong> <span t-field="o.notes"/>
+                        </p>
+
+                        <div class="row mt-5 pt-5">
+                            <div class="col-6 text-center">
+                                <p>_________________________</p>
+                                <p>Kanta Operator Signature</p>
+                            </div>
+                            <div class="col-6 text-center">
+                                <p>_________________________</p>
+                                <p>Driver Signature</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

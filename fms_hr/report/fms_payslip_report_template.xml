@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_fms_payslip_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Salary Payslip</h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Payslip No.:</strong> <span t-field="o.name"/><br/>
+                                <strong>Employee:</strong> <span t-field="o.employee_id.name"/><br/>
+                                <strong>Designation:</strong> <span t-field="o.employee_id.job_title"/><br/>
+                                <strong>CNIC:</strong> <span t-field="o.employee_id.cnic"/><br/>
+                                <strong>Attendance:</strong> <span t-field="o.present_days"/> present /
+                                <span t-field="o.working_days"/> working days
+                                (<span t-field="o.absent_days"/> absent)
+                            </div>
+                            <div class="col-6">
+                                <strong>Month:</strong> <span t-field="o.period_display"/><br/>
+                                <strong>Payment Method:</strong> <span t-field="o.payment_method"/><br/>
+                                <strong>Payment Date:</strong> <span t-field="o.payment_date"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered mt-4">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Basic Salary</td>
+                                    <td class="text-end"><span t-field="o.basic_salary"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Allowances</td>
+                                    <td class="text-end"><span t-field="o.allowances"/></td>
+                                </tr>
+                                <tr t-if="o.overtime_amount">
+                                    <td>Overtime</td>
+                                    <td class="text-end"><span t-field="o.overtime_amount"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Gross Salary</td>
+                                    <td class="text-end"><span t-field="o.gross_salary"/></td>
+                                </tr>
+                                <tr t-if="o.absence_deduction">
+                                    <td>Absence Deduction (<span t-field="o.absent_days"/> days)</td>
+                                    <td class="text-end">- <span t-field="o.absence_deduction"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Other Deductions</td>
+                                    <td class="text-end">- <span t-field="o.other_deductions"/></td>
+                                </tr>
+                                <tr t-if="o.advance_deduction_amount">
+                                    <td>Advance Recovery (<span t-field="o.advance_id.name"/>)</td>
+                                    <td class="text-end">- <span t-field="o.advance_deduction_amount"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Net Salary</td>
+                                    <td class="text-end"><span t-field="o.net_salary"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p t-if="o.notes">
+                            <strong>Notes:</strong> <span t-field="o.notes"/>
+                        </p>
+
+                        <div class="row mt-5 pt-5">
+                            <div class="col-6 text-center">
+                                <p>_________________________</p>
+                                <p>Prepared By</p>
+                            </div>
+                            <div class="col-6 text-center">
+                                <p>_________________________</p>
+                                <p>Employee Signature</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

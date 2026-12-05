@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_equipment_request_view_form_inherit_fms" model="ir.ui.view">
+        <field name="name">maintenance.request.form.inherit.fms</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_fms_create_expense" type="object" string="Send Cost to Expenses"
+                        invisible="fms_expense_id or not repair_cost"/>
+            </xpath>
+            <xpath expr="//field[@name='maintenance_type']" position="after">
+                <field name="currency_id" invisible="1"/>
+                <label for="downtime_start" string="Downtime"/>
+                <div class="o_row">
+                    <field name="downtime_start"/>
+                    <span>to</span>
+                    <field name="downtime_end"/>
+                </div>
+                <field name="downtime_hours" widget="float_time"/>
+                <field name="parts_cost"/>
+                <field name="labour_cost"/>
+                <field name="repair_cost" class="fw-bold"/>
+                <field name="fms_expense_id" invisible="not fms_expense_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_equipment_request_view_tree_inherit_fms" model="ir.ui.view">
+        <field name="name">maintenance.request.list.inherit.fms</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="downtime_hours" sum="Total Downtime" optional="show" widget="float_time"/>
+                <field name="repair_cost" sum="Total Cost" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_equipment_view_form_inherit_fms" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.inherit.fms</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fms_view_repairs" type="object" class="oe_stat_button" icon="fa-wrench">
+                    <field name="fms_repair_count" widget="statinfo" string="Repairs"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Repair Cost &amp; Downtime" name="fms_costs">
+                    <group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="fms_repair_cost"/>
+                            <field name="fms_downtime_hours" widget="float_time"/>
+                        </group>
+                        <group>
+                            <field name="fms_output_kg"/>
+                            <field name="fms_cost_per_ton"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_maintenance_request_pivot_fms" model="ir.ui.view">
+        <field name="name">maintenance.request.pivot.fms</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <pivot string="Machine Repair Cost &amp; Downtime">
+                <field name="equipment_id" type="row"/>
+                <field name="repair_cost" type="measure"/>
+                <field name="downtime_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_fms_machine_cost_report" model="ir.actions.act_window">
+        <field name="name">Machine Repair Cost &amp; Downtime</field>
+        <field name="res_model">maintenance.request</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="view_id" ref="view_maintenance_request_pivot_fms"/>
+    </record>
+
+    <!-- Maintenance > Reporting. Machines and Maintenance Requests are Odoo's
+         own menus and are not repeated here. -->
+    <menuitem id="menu_fms_report_machine_cost" name="Machine Repair Cost &amp; Downtime"
+              parent="maintenance.maintenance_reporting" action="action_fms_machine_cost_report"
+              sequence="40" groups="maintenance.group_equipment_manager,fms_base.group_fms_accountant"/>
+</odoo>

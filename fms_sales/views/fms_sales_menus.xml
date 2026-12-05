@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dealer sales are ordinary Odoo sales, so they sit in Odoo's own Sales app.
+    Quotations, Sales Orders, Invoices, Payments and Sales Analysis are Odoo's
+    own menus and are not repeated here.
+-->
+<odoo>
+    <!-- Sales > Orders. Dealers are in Odoo's own Contacts app. -->
+    <menuitem id="menu_fms_deliveries" name="Deliveries &amp; Bilty"
+              parent="sale.sale_order_menu" action="action_fms_deliveries"
+              sequence="25" groups="stock.group_stock_user"/>
+
+    <!-- Sales > Reporting -->
+    <menuitem id="menu_fms_report_profit_product" name="Profit per Product"
+              parent="sale.menu_sale_report" action="action_fms_product_profitability"
+              sequence="35" groups="sales_team.group_sale_manager,fms_base.group_fms_accountant"/>
+</odoo>

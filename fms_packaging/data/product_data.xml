@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bardana: the empty bags finished goods are packed in (one product per bag size) -->
+<odoo noupdate="1">
+    <record id="product_category_bardana" model="product.category">
+        <field name="name">Packaging (Bardana) - Flour Mill</field>
+        <field name="parent_id" ref="product.product_category_goods"/>
+    </record>
+
+    <record id="product_bardana_10" model="product.product">
+        <field name="name">Bardana (Empty Bag) 10 kg</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">none</field>
+        <field name="categ_id" ref="product_category_bardana"/>
+        <field name="fms_bag_uom_id" ref="fms_base.uom_bag_10"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+    </record>
+
+    <record id="product_bardana_20" model="product.product">
+        <field name="name">Bardana (Empty Bag) 20 kg</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">none</field>
+        <field name="categ_id" ref="product_category_bardana"/>
+        <field name="fms_bag_uom_id" ref="fms_base.uom_bag_20"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+    </record>
+
+    <record id="product_bardana_50" model="product.product">
+        <field name="name">Bardana (Empty Bag) 50 kg</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">none</field>
+        <field name="categ_id" ref="product_category_bardana"/>
+        <field name="fms_bag_uom_id" ref="fms_base.uom_bag_50"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+    </record>
+
+    <record id="product_bardana_100" model="product.product">
+        <field name="name">Bardana (Empty Bag) 100 kg</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">none</field>
+        <field name="categ_id" ref="product_category_bardana"/>
+        <field name="fms_bag_uom_id" ref="fms_base.uom_bag_100"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The mill keeps one set of books, Odoo's own, so every finance screen sits
+    inside Odoo's Accounting app next to the standard ones. Payments, journal
+    entries, journals, daily expenses and expense categories are Odoo's own
+    menus and are not repeated here.
+-->
+<odoo>
+    <!-- Accounting > Customers. The dealer ledger itself is a report and sits
+         once under Reporting > Partner Reports, below. -->
+    <menuitem id="menu_fms_dealer_outstanding" name="Dealer Outstanding &amp; Overdue"
+              parent="account.menu_finance_receivables" action="action_fms_dealer_outstanding"
+              sequence="35" groups="account.group_account_invoice"/>
+
+    <!--
+        Zakat is not an Odoo concept and is not a journal entry either, so it
+        gets its own app. The root menu carries no groups: Odoo hides it by
+        itself for a user who can reach none of its children.
+    -->
+    <menuitem id="menu_fms_zakat_root" name="Zakat"
+              web_icon="fms_accounting,static/description/icon.png"
+              sequence="55"/>
+    <menuitem id="menu_fms_zakat" name="Zakat Records"
+              parent="menu_fms_zakat_root" action="action_fms_zakat"
+              sequence="10" groups="fms_base.group_fms_accountant"/>
+
+    <!-- Accounting > Reporting > Management -->
+    <menuitem id="menu_fms_report_profit_loss" name="Profit &amp; Loss (Flour Mill)"
+              parent="account.account_reports_management_menu" action="action_fms_profit_loss_wizard"
+              sequence="40" groups="fms_base.group_fms_accountant"/>
+    <menuitem id="menu_fms_cash_book" name="Cash Book"
+              parent="account.account_reports_management_menu" action="action_fms_cash_book_wizard"
+              sequence="41" groups="fms_base.group_fms_accountant"/>
+    <menuitem id="menu_fms_bank_book" name="Bank Book"
+              parent="account.account_reports_management_menu" action="action_fms_bank_book_wizard"
+              sequence="42" groups="fms_base.group_fms_accountant"/>
+    <menuitem id="menu_fms_purchase_ledger" name="Purchase Ledger"
+              parent="account.account_reports_management_menu" action="action_fms_purchase_ledger"
+              sequence="43" groups="fms_base.group_fms_accountant"/>
+    <menuitem id="menu_fms_sale_ledger" name="Sale Ledger"
+              parent="account.account_reports_management_menu" action="action_fms_sale_ledger"
+              sequence="44" groups="fms_base.group_fms_accountant"/>
+    <menuitem id="menu_fms_expense_ledger" name="Expense Ledger"
+              parent="account.account_reports_management_menu" action="action_fms_expense_ledger"
+              sequence="45" groups="fms_base.group_fms_accountant"/>
+    <menuitem id="menu_fms_report_expense_summary" name="Expense Summary"
+              parent="account.account_reports_management_menu" action="action_fms_expense_summary"
+              sequence="46" groups="fms_base.group_fms_accountant"/>
+
+    <!-- Accounting > Reporting > Partner Reports -->
+    <menuitem id="menu_fms_report_dealer_ledger" name="Dealer-wise Ledger"
+              parent="account.account_reports_partners_reports_menu" action="action_fms_dealer_ledger_wizard"
+              sequence="40" groups="account.group_account_invoice"/>
+
+    <!-- Accounting > Reporting > Taxes & Fiscal -->
+    <menuitem id="menu_fms_tax_records" name="Tax Records"
+              parent="account.account_reports_taxes_and_fiscal_menu" action="action_fms_tax_records"
+              sequence="40" groups="fms_base.group_fms_accountant"/>
+</odoo>

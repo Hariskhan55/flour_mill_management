@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_inherit_fms_sales" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.fms.sales</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="fms_buyer_type" readonly="1" invisible="not fms_buyer_type"/>
+                <field name="fms_payment_mode"/>
+                <field name="payment_status_summary" readonly="1" widget="badge"
+                       decoration-success="payment_status_summary == 'paid'"
+                       decoration-warning="payment_status_summary == 'partial'"
+                       decoration-danger="payment_status_summary == 'not_paid'"/>
+                <field name="fms_amount_due" invisible="payment_status_summary in ('no_invoice', 'paid')"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//list//field[@name='product_uom_qty']" position="after">
+                <field name="bag_size" optional="show"/>
+                <field name="bag_count" optional="show" sum="Total Bags"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_tree_inherit_fms_sales" model="ir.ui.view">
+        <field name="name">sale.order.list.inherit.fms.sales</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="fms_payment_mode" optional="show"/>
+                <field name="fms_bag_count" optional="hide" sum="Total Bags"/>
+                <field name="fms_amount_due" optional="show" sum="Total Due"/>
+                <field name="payment_status_summary" optional="show"
+                       widget="badge"
+                       decoration-success="payment_status_summary == 'paid'"
+                       decoration-warning="payment_status_summary == 'partial'"
+                       decoration-danger="payment_status_summary == 'not_paid'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_search_inherit_fms_sales" model="ir.ui.view">
+        <field name="name">sale.order.search.inherit.fms.sales</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                <separator/>
+                <filter name="fms_credit_sales" string="Credit Sales"
+                        domain="[('fms_payment_mode', '=', 'credit')]"/>
+                <filter name="fms_payment_not_paid" string="Not Paid"
+                        domain="[('payment_status_summary', '=', 'not_paid')]"/>
+                <filter name="fms_payment_partial" string="Partially Paid"
+                        domain="[('payment_status_summary', '=', 'partial')]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter name="group_by_fms_buyer_type" string="Buyer Type" context="{'group_by': 'fms_buyer_type'}"/>
+                <filter name="group_by_fms_payment_mode" string="Payment Method" context="{'group_by': 'fms_payment_mode'}"/>
+                <filter name="group_by_payment_status" string="Payment Status" context="{'group_by': 'payment_status_summary'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Profit per product: Odoo's Sales Analysis with the margin measure -->
+    <record id="action_fms_product_profitability" model="ir.actions.act_window">
+        <field name="name">Profit per Product</field>
+        <field name="res_model">sale.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', '=', 'sale')]</field>
+        <field name="context">{
+            'pivot_measures': ['product_uom_qty', 'price_subtotal', 'margin'],
+            'pivot_row_groupby': ['product_id'],
+            'group_by_no_leaf': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No confirmed sales yet</p>
+            <p>Sales, cost and margin (profit) per product. Product cost comes from milling, where the wheat cost is shared between the products.</p>
+        </field>
+    </record>
+</odoo>

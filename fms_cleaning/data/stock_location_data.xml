@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Creates a "Cleaning Area" internal location under the default company's
+    physical stock location. Wheat is moved here from the Godown when a
+    cleaning batch is confirmed; washing wastage is then moved out from here
+    to the company's standard inventory-loss location (looked up dynamically
+    in Python, the same location Odoo's own Scrap feature uses).
+-->
+<odoo noupdate="1">
+    <record id="stock_location_cleaning_area" model="stock.location">
+        <field name="name">Cleaning Area</field>
+        <field name="usage">internal</field>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

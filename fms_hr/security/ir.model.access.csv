@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fms_salary_advance_hr_user,fms.salary.advance.hr.user,model_fms_salary_advance,hr.group_hr_user,1,1,1,0
+access_fms_salary_advance_hr_manager,fms.salary.advance.hr.manager,model_fms_salary_advance,hr.group_hr_manager,1,1,1,1
+access_fms_payslip_hr_user,fms.payslip.hr.user,model_fms_payslip,hr.group_hr_user,1,1,1,0
+access_fms_payslip_hr_manager,fms.payslip.hr.manager,model_fms_payslip,hr.group_hr_manager,1,1,1,1
+access_fms_payslip_accountant,fms.payslip.accountant,model_fms_payslip,fms_base.group_fms_accountant,1,0,0,0
+access_fms_salary_advance_accountant,fms.salary.advance.accountant,model_fms_salary_advance,fms_base.group_fms_accountant,1,0,0,0
+access_fms_payslip_generate_hr_user,fms.payslip.generate.hr.user,model_fms_payslip_generate,hr.group_hr_user,1,1,1,1

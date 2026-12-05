@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Creates a "Godown" internal location under the default company's
+    physical locations. noupdate="1" ensures this is only created once
+    and not overwritten on module update.
+
+    After installation, go to:
+    Inventory > Configuration > Warehouses > [Your Warehouse] > Locations
+    and set the destination location on your receipts to "Godown" as needed.
+
+    For minimum stock alerts, configure Odoo's built-in Reordering Rules:
+    Inventory > Operations > Replenishment > New
+    - Product: Wheat (Raw Material)
+    - Location: Godown (or your WH/Stock)
+    - Min Qty: <your threshold>
+    - Max Qty: <your desired max>
+    - Multiple Qty: 1
+    Odoo will automatically create a draft PO when stock falls below Min Qty.
+-->
+<odoo noupdate="1">
+    <record id="stock_location_godown" model="stock.location">
+        <field name="name">Godown</field>
+        <field name="usage">internal</field>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

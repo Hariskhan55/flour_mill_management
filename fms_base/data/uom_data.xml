@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Pakistani wheat trade unit: 1 Maund (Mann) = 40 kg -->
+    <record id="uom_maund" model="uom.uom">
+        <field name="name">Maund (40 kg)</field>
+        <field name="relative_factor" eval="40"/>
+        <field name="relative_uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+
+    <!-- Bag sizes (Module 8): sell and pack finished goods in bags -->
+    <record id="uom_bag_10" model="uom.uom">
+        <field name="name">Bag 10 kg</field>
+        <field name="relative_factor" eval="10"/>
+        <field name="relative_uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="uom_bag_20" model="uom.uom">
+        <field name="name">Bag 20 kg</field>
+        <field name="relative_factor" eval="20"/>
+        <field name="relative_uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="uom_bag_50" model="uom.uom">
+        <field name="name">Bag 50 kg</field>
+        <field name="relative_factor" eval="50"/>
+        <field name="relative_uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="uom_bag_100" model="uom.uom">
+        <field name="name">Bag 100 kg</field>
+        <field name="relative_factor" eval="100"/>
+        <field name="relative_uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_fms_wheat_stock" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.fms.wheat.stock</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='operations_setting_container']" position="before">
+                <block title="Flour Mill" name="fms_wheat_setting_container">
+                    <setting id="fms_wheat_min_qty" string="Low Wheat Stock Alert"
+                             help="Warn the owner when wheat in stock falls below this quantity (kg).">
+                        <field name="fms_wheat_min_qty"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

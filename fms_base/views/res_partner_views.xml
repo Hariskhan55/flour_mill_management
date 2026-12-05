@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_inherit_fms_base" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.fms.base</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="cnic" placeholder="e.g. 35202-1234567-1"/>
+                <field name="business_name" invisible="is_company"/>
+            </xpath>
+            <xpath expr="//page[@name='internal_notes']" position="before">
+                <page string="Flour Mill Dealer" name="fms_dealer">
+                    <group>
+                        <group name="fms_dealer_left">
+                            <field name="fms_partner_role"/>
+                            <field name="fms_buyer_type"
+                                   invisible="fms_partner_role not in ('buyer', 'both')"/>
+                        </group>
+                        <group name="fms_dealer_right"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_list_inherit_fms_base" model="ir.ui.view">
+        <field name="name">res.partner.list.inherit.fms.base</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="cnic" optional="show"/>
+                <field name="fms_partner_role" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_search_inherit_fms_base" model="ir.ui.view">
+        <field name="name">res.partner.search.inherit.fms.base</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="cnic"/>
+                <field name="business_name"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="fms_dealers" string="Flour Mill Dealers"
+                        domain="[('fms_partner_role', '!=', False)]"/>
+                <filter name="fms_suppliers" string="Wheat Suppliers"
+                        domain="[('fms_partner_role', 'in', ('supplier', 'both'))]"/>
+                <filter name="fms_buyers" string="Product Buyers"
+                        domain="[('fms_partner_role', 'in', ('buyer', 'both'))]"/>
+                <filter name="group_by_fms_partner_role" string="Dealer Type"
+                        context="{'group_by': 'fms_partner_role'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_fms_dealers" model="ir.actions.act_window">
+        <field name="name">Dealers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_fms_dealers': 1, 'default_fms_partner_role': 'both'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">Add your first dealer</p>
+            <p>Dealers are the wheat suppliers and the buyers of your finished products.</p>
+        </field>
+    </record>
+
+    <!--
+        Dealers are ordinary contacts, so the one Dealers menu sits in Odoo's
+        own Contacts app instead of being repeated in Purchase and in Sales.
+    -->
+    <menuitem id="menu_fms_dealers" name="Dealers"
+              parent="contacts.menu_contacts" action="action_fms_dealers"
+              sequence="3"
+              groups="group_fms_admin,group_fms_accountant,group_fms_kanta_operator,group_fms_sales_person"/>
+</odoo>

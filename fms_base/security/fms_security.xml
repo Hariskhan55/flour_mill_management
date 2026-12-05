@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Flour Mill user roles (Module 15).
+
+    Each role has its own privilege so that one user can hold more than one
+    role (for example a Kanta Operator who is also a Sales Person): Odoo 19
+    shows each privilege as its own selection on the user form.
+
+    This module only defines the roles. Every other Flour Mill module adds
+    the Odoo app rights a role needs (for example fms_sales makes the
+    Sales Person role imply Odoo's own Sales user group), so that a role
+    never depends on an app that is not installed.
+-->
+<odoo>
+    <record id="module_category_flour_mill" model="ir.module.category">
+        <field name="name">Flour Mill</field>
+        <field name="sequence">5</field>
+    </record>
+
+    <record id="privilege_fms_kanta" model="res.groups.privilege">
+        <field name="name">Flour Mill: Kanta (Weighbridge)</field>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="module_category_flour_mill"/>
+    </record>
+    <record id="privilege_fms_production" model="res.groups.privilege">
+        <field name="name">Flour Mill: Production</field>
+        <field name="sequence">20</field>
+        <field name="category_id" ref="module_category_flour_mill"/>
+    </record>
+    <record id="privilege_fms_sales" model="res.groups.privilege">
+        <field name="name">Flour Mill: Sales</field>
+        <field name="sequence">30</field>
+        <field name="category_id" ref="module_category_flour_mill"/>
+    </record>
+    <record id="privilege_fms_accounts" model="res.groups.privilege">
+        <field name="name">Flour Mill: Accounts</field>
+        <field name="sequence">40</field>
+        <field name="category_id" ref="module_category_flour_mill"/>
+    </record>
+    <record id="privilege_fms_hr" model="res.groups.privilege">
+        <field name="name">Flour Mill: HR</field>
+        <field name="sequence">50</field>
+        <field name="category_id" ref="module_category_flour_mill"/>
+    </record>
+    <record id="privilege_fms_admin" model="res.groups.privilege">
+        <field name="name">Flour Mill: Administration</field>
+        <field name="sequence">60</field>
+        <field name="category_id" ref="module_category_flour_mill"/>
+    </record>
+
+    <record id="group_fms_kanta_operator" model="res.groups">
+        <field name="name">Kanta Operator</field>
+        <field name="privilege_id" ref="privilege_fms_kanta"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Weighs vehicles at the kanta and prints weighbridge slips.</field>
+    </record>
+    <record id="group_fms_production_supervisor" model="res.groups">
+        <field name="name">Production Supervisor</field>
+        <field name="privilege_id" ref="privilege_fms_production"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Runs washing/cleaning, milling, production logs, packing and machine maintenance.</field>
+    </record>
+    <record id="group_fms_sales_person" model="res.groups">
+        <field name="name">Sales Person</field>
+        <field name="privilege_id" ref="privilege_fms_sales"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Creates sales orders, deliveries and bilty for dealers.</field>
+    </record>
+    <record id="group_fms_accountant" model="res.groups">
+        <field name="name">Accountant</field>
+        <field name="privilege_id" ref="privilege_fms_accounts"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Keeps purchases, payments, ledgers, expenses, Zakat and financial reports.</field>
+    </record>
+    <record id="group_fms_hr" model="res.groups">
+        <field name="name">HR</field>
+        <field name="privilege_id" ref="privilege_fms_hr"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Manages employees, attendance, salary advances and payslips.</field>
+    </record>
+    <record id="group_fms_admin" model="res.groups">
+        <field name="name">Admin (Owner / Management)</field>
+        <field name="privilege_id" ref="privilege_fms_admin"/>
+        <field name="implied_ids" eval="[
+            (4, ref('group_fms_kanta_operator')),
+            (4, ref('group_fms_production_supervisor')),
+            (4, ref('group_fms_sales_person')),
+            (4, ref('group_fms_accountant')),
+            (4, ref('group_fms_hr')),
+        ]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Sees the whole business, including the dashboard and the activity log.</field>
+    </record>
+</odoo>

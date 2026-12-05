@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Milling is joint production: one process, many products. Odoo needs one
+    main product per Bill of Materials, so the main flour is the main product
+    and the others are by-products of the same operation.
+
+    Quantities are per 1000 kg of clean wheat and are illustrative defaults
+    based on typical extraction rates; change them from
+    Manufacturing > Products > Bills of Materials to match your mill.
+
+    "Cost share %" splits the wheat cost between the products (the rest goes
+    to the main product), which is what gives a real profit per product.
+-->
+<odoo noupdate="1">
+    <!-- Roller-mill run: Atta with Maida, Suji, Chokar, Kal and Wheat Germ -->
+    <record id="mrp_bom_atta" model="mrp.bom">
+        <field name="product_tmpl_id" model="product.template" eval="obj().env.ref('fms_production.product_atta').product_tmpl_id.id"/>
+        <field name="product_qty">700</field>
+        <field name="type">normal</field>
+        <field name="consumption">flexible</field>
+        <field name="bom_line_ids" model="product.template" eval="[(0, 0, {
+            'product_id': obj().env.ref('fms_wheat_stock.product_wheat_raw_material').product_variant_id.id,
+            'product_qty': 1000,
+        })]"/>
+        <field name="byproduct_ids" eval="[
+            (0, 0, {'product_id': ref('product_maida'), 'product_qty': 60, 'cost_share': 9}),
+            (0, 0, {'product_id': ref('product_suji'), 'product_qty': 15, 'cost_share': 2}),
+            (0, 0, {'product_id': ref('product_suji_coarse'), 'product_qty': 15, 'cost_share': 2}),
+            (0, 0, {'product_id': ref('product_chokar_barreek'), 'product_qty': 70, 'cost_share': 4}),
+            (0, 0, {'product_id': ref('product_chokar_moti'), 'product_qty': 100, 'cost_share': 5}),
+            (0, 0, {'product_id': ref('product_kal'), 'product_qty': 15, 'cost_share': 1}),
+            (0, 0, {'product_id': ref('product_wheat_germ'), 'product_qty': 5, 'cost_share': 1}),
+        ]"/>
+    </record>
+
+    <!-- Chakki (stone) run: Fine / Chakki Atta with Chokar -->
+    <record id="mrp_bom_chakki_atta" model="mrp.bom">
+        <field name="product_tmpl_id" model="product.template" eval="obj().env.ref('fms_production.product_chakki_atta').product_tmpl_id.id"/>
+        <field name="product_qty">850</field>
+        <field name="type">normal</field>
+        <field name="consumption">flexible</field>
+        <field name="bom_line_ids" model="product.template" eval="[(0, 0, {
+            'product_id': obj().env.ref('fms_wheat_stock.product_wheat_raw_material').product_variant_id.id,
+            'product_qty': 1000,
+        })]"/>
+        <field name="byproduct_ids" eval="[
+            (0, 0, {'product_id': ref('product_chokar'), 'product_qty': 130, 'cost_share': 8}),
+        ]"/>
+    </record>
+
+    <!-- Dalia / Lapsi run: cracked wheat with Chokar -->
+    <record id="mrp_bom_dalia" model="mrp.bom">
+        <field name="product_tmpl_id" model="product.template" eval="obj().env.ref('fms_production.product_dalia').product_tmpl_id.id"/>
+        <field name="product_qty">930</field>
+        <field name="type">normal</field>
+        <field name="consumption">flexible</field>
+        <field name="bom_line_ids" model="product.template" eval="[(0, 0, {
+            'product_id': obj().env.ref('fms_wheat_stock.product_wheat_raw_material').product_variant_id.id,
+            'product_qty': 1000,
+        })]"/>
+        <field name="byproduct_ids" eval="[
+            (0, 0, {'product_id': ref('product_chokar'), 'product_qty': 50, 'cost_share': 3}),
+        ]"/>
+    </record>
+
+    <!-- Wanda (mixed feed): blend of Chokar, Kal and Refraction -->
+    <record id="mrp_bom_wanda" model="mrp.bom">
+        <field name="product_tmpl_id" model="product.template" eval="obj().env.ref('fms_production.product_wanda').product_tmpl_id.id"/>
+        <field name="product_qty">100</field>
+        <field name="type">normal</field>
+        <field name="consumption">flexible</field>
+        <field name="bom_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_chokar'), 'product_qty': 60}),
+            (0, 0, {'product_id': ref('product_kal'), 'product_qty': 25}),
+            (0, 0, {'product_id': ref('fms_cleaning.product_refraction'), 'product_qty': 15}),
+        ]"/>
+    </record>
+</odoo>

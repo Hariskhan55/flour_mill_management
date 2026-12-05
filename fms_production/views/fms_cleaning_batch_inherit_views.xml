@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fms_cleaning_batch_form_inherit_fms_production" model="ir.ui.view">
+        <field name="name">fms.cleaning.batch.form.inherit.fms.production</field>
+        <field name="model">fms.cleaning.batch</field>
+        <field name="inherit_id" ref="fms_cleaning.view_fms_cleaning_batch_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='batch_info']" position="inside">
+                <field name="production_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_fms_cleaning_batch_list_inherit_fms_production" model="ir.ui.view">
+        <field name="name">fms.cleaning.batch.list.inherit.fms.production</field>
+        <field name="model">fms.cleaning.batch</field>
+        <field name="inherit_id" ref="fms_cleaning.view_fms_cleaning_batch_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='source_lot_id']" position="after">
+                <field name="production_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

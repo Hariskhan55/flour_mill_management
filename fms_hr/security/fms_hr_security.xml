@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fms_base.group_fms_hr" model="res.groups">
+        <field name="implied_ids" eval="[
+            (4, ref('hr.group_hr_manager')),
+            (4, ref('hr_attendance.group_hr_attendance_manager')),
+        ]"/>
+    </record>
+</odoo>

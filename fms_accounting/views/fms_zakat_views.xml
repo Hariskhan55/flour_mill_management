@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fms_zakat_form" model="ir.ui.view">
+        <field name="name">fms.zakat.form</field>
+        <field name="model">fms.zakat</field>
+        <field name="arch" type="xml">
+            <form string="Zakat">
+                <header>
+                    <button name="action_compute_from_books" type="object" string="Compute from Books"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            invisible="state != 'draft'"/>
+                    <button name="action_pay" type="object" string="Pay Zakat" class="oe_highlight"
+                            invisible="state != 'confirmed'"
+                            confirm="This posts the Zakat payment from your Cash/Bank journal. Continue?"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Zakat 1448 AH" readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="valuation_date" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="nisab_amount" readonly="state != 'draft'"/>
+                            <field name="rate" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Zakatable Assets">
+                            <field name="cash_bank_amount" readonly="state != 'draft'"/>
+                            <field name="receivable_amount" readonly="state != 'draft'"/>
+                            <field name="inventory_amount" readonly="state != 'draft'"/>
+                            <field name="other_assets_amount" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Less: Liabilities">
+                            <field name="payable_amount" readonly="state != 'draft'"/>
+                            <field name="other_liabilities_amount" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Zakat">
+                            <field name="zakatable_amount" class="fw-bold"/>
+                            <field name="zakat_amount" class="fw-bold"/>
+                            <field name="paid_amount"/>
+                        </group>
+                        <group>
+                            <field name="move_ids" widget="many2many_tags" invisible="not move_ids"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes, e.g. scholar's advice, assets excluded..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fms_zakat_list" model="ir.ui.view">
+        <field name="name">fms.zakat.list</field>
+        <field name="model">fms.zakat</field>
+        <field name="arch" type="xml">
+            <list string="Zakat Records">
+                <field name="name"/>
+                <field name="valuation_date"/>
+                <field name="zakatable_amount"/>
+                <field name="zakat_amount" sum="Total"/>
+                <field name="paid_amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-info="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fms_zakat" model="ir.actions.act_window">
+        <field name="name">Zakat Records</field>
+        <field name="res_model">fms.zakat</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">Record this year's Zakat</p>
+            <p>Read cash, bank, receivables, stock and payables from the books, work out the Zakat due and post its payment.</p>
+        </field>
+    </record>
+</odoo>

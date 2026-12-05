@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Creates a "Finished Goods Store" internal location where Atta, Maida,
+    Suji, and Chokar land once a Manufacturing Order is completed.
+-->
+<odoo noupdate="1">
+    <record id="stock_location_finished_goods" model="stock.location">
+        <field name="name">Finished Goods Store</field>
+        <field name="usage">internal</field>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

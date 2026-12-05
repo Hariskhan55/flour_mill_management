@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fms_stock" model="ir.actions.report">
+        <field name="name">Stock Report</field>
+        <field name="model">fms.stock.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fms_dashboard.report_fms_stock</field>
+        <field name="report_file">fms_dashboard.report_fms_stock</field>
+    </record>
+    <record id="action_report_fms_daily_production" model="ir.actions.report">
+        <field name="name">Daily Production Report</field>
+        <field name="model">fms.daily.production.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fms_dashboard.report_fms_daily_production</field>
+        <field name="report_file">fms_dashboard.report_fms_daily_production</field>
+        <field name="print_report_name">'Daily Production %s' % (object.date)</field>
+    </record>
+
+    <template id="report_fms_stock">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="data" t-value="o.get_stock_data()"/>
+                    <t t-set="cur" t-value="o.company_id.currency_id"/>
+                    <div class="page">
+                        <h2>Stock Report</h2>
+                        <p>As on <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/></p>
+                        <h4>Raw Wheat (Godown)</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr>
+                                <th>Lot (Truck)</th><th>Grade</th><th class="text-end">Moisture %</th><th>Location</th>
+                                <th class="text-end">Quantity (kg)</th>
+                                <th t-if="o.include_value" class="text-end">Value</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['wheat']" t-as="row">
+                                    <td t-esc="row['lot']"/><td t-esc="row['grade']"/>
+                                    <td class="text-end" t-esc="'%.1f' % row['moisture']"/>
+                                    <td t-esc="row['location']"/>
+                                    <td class="text-end" t-esc="'{:,.0f}'.format(row['qty'])"/>
+                                    <td t-if="o.include_value" class="text-end"><span t-esc="row['value']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot><tr class="fw-bold">
+                                <td colspan="4">Total Wheat</td>
+                                <td class="text-end" t-esc="'{:,.0f}'.format(data['wheat_total'])"/>
+                                <td t-if="o.include_value" class="text-end"><span t-esc="data['wheat_value']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            </tr></tfoot>
+                        </table>
+                        <t t-foreach="data['groups'].items()" t-as="group">
+                            <h4 class="mt-4" t-esc="group[0]"/>
+                            <table class="table table-sm table-bordered">
+                                <thead><tr><th>Product</th><th class="text-end">Quantity</th><th>Unit</th><th t-if="o.include_value" class="text-end">Value</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="group[1]" t-as="row">
+                                        <td t-esc="row['product']"/>
+                                        <td class="text-end" t-esc="'{:,.0f}'.format(row['qty'])"/>
+                                        <td t-esc="row['uom']"/>
+                                        <td t-if="o.include_value" class="text-end"><span t-esc="row['value']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_fms_daily_production">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="data" t-value="o.get_production_data()"/>
+                    <div class="page">
+                        <h2>Daily Production Report</h2>
+                        <p><strong>Date:</strong> <span t-field="o.date"/></p>
+                        <table class="table table-sm table-bordered">
+                            <tr>
+                                <td><strong>Wheat Input:</strong> <span t-esc="'{:,.0f} kg'.format(data['wheat'])"/></td>
+                                <td><strong>Total Output:</strong> <span t-esc="'{:,.0f} kg'.format(data['output'])"/></td>
+                                <td><strong>Wastage:</strong> <span t-esc="'{:,.0f} kg'.format(data['wastage'])"/></td>
+                                <td><strong>Yield:</strong> <span t-esc="'{:.2f} %'.format(data['yield'])"/></td>
+                            </tr>
+                        </table>
+                        <h4>Output by Product</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>Product</th><th class="text-end">Quantity (kg)</th><th class="text-end">% of Wheat</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['by_product']" t-as="row">
+                                    <td t-esc="row[0]"/>
+                                    <td class="text-end" t-esc="'{:,.0f}'.format(row[1])"/>
+                                    <td class="text-end" t-esc="'%.2f' % (row[1] / data['wheat'] * 100 if data['wheat'] else 0)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h4>By Shift</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>Shift</th><th class="text-end">Wheat (kg)</th><th class="text-end">Output (kg)</th><th class="text-end">Yield %</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['by_shift']" t-as="row">
+                                    <td t-esc="row['shift']"/>
+                                    <td class="text-end" t-esc="'{:,.0f}'.format(row['wheat'])"/>
+                                    <td class="text-end" t-esc="'{:,.0f}'.format(row['output'])"/>
+                                    <td class="text-end" t-esc="'%.2f' % row['yield']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h4>Production Logs</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>Log</th><th>Time</th><th>Batch</th><th>Machine</th><th>Operator</th><th class="text-end">Wheat</th><th class="text-end">Output</th><th class="text-end">Yield %</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['logs']" t-as="log">
+                                    <td><span t-field="log.name"/></td>
+                                    <td><span t-field="log.log_datetime" t-options="{'widget': 'datetime', 'format': 'HH:mm'}"/></td>
+                                    <td><span t-field="log.production_id.name"/></td>
+                                    <td><span t-field="log.machine_id.name"/></td>
+                                    <td><span t-field="log.employee_id.name"/></td>
+                                    <td class="text-end" t-esc="'{:,.0f}'.format(log.wheat_input_qty)"/>
+                                    <td class="text-end" t-esc="'{:,.0f}'.format(log.total_output_qty)"/>
+                                    <td class="text-end" t-esc="'%.2f' % log.log_yield_percentage"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

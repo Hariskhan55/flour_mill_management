@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_form_inherit_fms_procurement" model="ir.ui.view">
+        <field name="name">account.payment.form.inherit.fms.procurement</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='memo']" position="after">
+                <field name="fms_purchase_order_id"
+                       invisible="partner_type != 'supplier'"
+                       domain="[('partner_id', 'child_of', partner_id), ('state', '!=', 'cancel')]"
+                       options="{'no_create': True}"
+                       readonly="state != 'draft'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

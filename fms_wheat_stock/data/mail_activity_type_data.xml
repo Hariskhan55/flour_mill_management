@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_activity_type_low_wheat" model="mail.activity.type">
+        <field name="name">Low Wheat Stock</field>
+        <field name="icon">fa-exclamation-triangle</field>
+        <field name="delay_count">0</field>
+        <field name="res_model">product.template</field>
+    </record>
+</odoo>

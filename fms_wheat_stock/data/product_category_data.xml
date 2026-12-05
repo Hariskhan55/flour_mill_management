@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_category_wheat" model="product.category">
+        <field name="name">Raw Materials - Wheat</field>
+        <field name="parent_id" ref="product.product_category_goods"/>
+    </record>
+</odoo>

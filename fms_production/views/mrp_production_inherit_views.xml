@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_view_inherit_fms_production" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit.fms.production</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_fms_apply_production_logs" type="object"
+                        string="Apply Production Logs"
+                        invisible="state not in ('confirmed', 'progress', 'to_close') or production_log_count == 0"
+                        confirm="This sets the wheat consumed and every product produced on this order from its production logs. Continue?"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_view_production_logs" type="object"
+                        class="oe_stat_button" icon="fa-clock-o">
+                    <field name="production_log_count" widget="statinfo"
+                           string="Production Logs"/>
+                </button>
+                <button name="action_view_cleaning_batches" type="object"
+                        class="oe_stat_button" icon="fa-tint"
+                        invisible="cleaning_batch_count == 0">
+                    <field name="cleaning_batch_count" widget="statinfo"
+                           string="Cleaning Batches"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Yield &amp; Wheat Usage" name="fms_yield">
+                    <group>
+                        <group string="Recorded in Logs">
+                            <field name="logged_wheat_input_qty"/>
+                            <field name="logged_output_qty"/>
+                        </group>
+                        <group string="Actual (Done Stock Moves)">
+                            <field name="total_wheat_input_qty" readonly="1"/>
+                            <field name="total_output_qty" readonly="1"/>
+                            <field name="yield_percentage" readonly="1"/>
+                            <field name="wastage_qty" readonly="1"/>
+                            <field name="wastage_percentage" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="production_log_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="log_datetime"/>
+                            <field name="shift"/>
+                            <field name="machine_id"/>
+                            <field name="employee_id"/>
+                            <field name="wheat_input_qty" sum="Total"/>
+                            <field name="total_output_qty" sum="Total"/>
+                            <field name="log_yield_percentage"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_tree_view_inherit_fms_production" model="ir.ui.view">
+        <field name="name">mrp.production.list.inherit.fms.production</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_qty']" position="after">
+                <field name="total_wheat_input_qty" optional="show" sum="Total Wheat"/>
+                <field name="total_output_qty" optional="show" sum="Total Output"/>
+                <field name="yield_percentage" optional="show" avg="Avg Yield"/>
+                <field name="wastage_qty" optional="hide" sum="Total Wastage"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_fms_milling_orders" model="ir.actions.act_window">
+        <field name="name">Milling Batches</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">Start a milling batch</p>
+            <p>A milling batch (Manufacturing Order) turns clean wheat into Atta, Maida, Suji, Chokar and the other products.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fms_production_log_mrp_user,fms.production.log.mrp.user,model_fms_production_log,mrp.group_mrp_user,1,1,1,0
+access_fms_production_log_mrp_manager,fms.production.log.mrp.manager,model_fms_production_log,mrp.group_mrp_manager,1,1,1,1
+access_fms_production_log_line_mrp_user,fms.production.log.line.mrp.user,model_fms_production_log_line,mrp.group_mrp_user,1,1,1,1
+access_fms_production_log_line_mrp_manager,fms.production.log.line.mrp.manager,model_fms_production_log_line,mrp.group_mrp_manager,1,1,1,1
+access_fms_production_log_accountant,fms.production.log.accountant,model_fms_production_log,fms_base.group_fms_accountant,1,0,0,0
+access_fms_production_log_line_accountant,fms.production.log.line.accountant,model_fms_production_log_line,fms_base.group_fms_accountant,1,0,0,0

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fms_accounting_setup_wizard_manager,fms.accounting.setup.wizard.manager,model_fms_accounting_setup_wizard,account.group_account_manager,1,1,1,1
+access_fms_dealer_outstanding_invoice,fms.dealer.outstanding.invoice,model_fms_dealer_outstanding,account.group_account_invoice,1,0,0,0
+access_fms_dealer_ledger_wizard_invoice,fms.dealer.ledger.wizard.invoice,model_fms_dealer_ledger_wizard,account.group_account_invoice,1,1,1,1
+access_fms_profit_loss_wizard_manager,fms.profit.loss.wizard.manager,model_fms_profit_loss_wizard,fms_base.group_fms_accountant,1,1,1,1
+access_fms_cash_book_wizard_manager,fms.cash.book.wizard.manager,model_fms_cash_book_wizard,fms_base.group_fms_accountant,1,1,1,1
+access_fms_zakat_accountant,fms.zakat.accountant,model_fms_zakat,fms_base.group_fms_accountant,1,1,1,1

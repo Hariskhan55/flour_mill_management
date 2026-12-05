@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fms_dealer_ledger_wizard_form" model="ir.ui.view">
+        <field name="name">fms.dealer.ledger.wizard.form</field>
+        <field name="model">fms.dealer.ledger.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Dealer Ledger">
+                <group>
+                    <group>
+                        <field name="partner_id" options="{'no_create': True}"/>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view" type="object" string="View" class="btn-primary"/>
+                    <button name="action_print" type="object" string="Print PDF"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_fms_dealer_ledger_wizard" model="ir.actions.act_window">
+        <field name="name">Dealer Ledger</field>
+        <field name="res_model">fms.dealer.ledger.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_fms_profit_loss_wizard_form" model="ir.ui.view">
+        <field name="name">fms.profit.loss.wizard.form</field>
+        <field name="model">fms.profit.loss.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Profit &amp; Loss">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view" type="object" string="View" class="btn-primary"/>
+                    <button name="action_print" type="object" string="Print PDF"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_fms_profit_loss_wizard" model="ir.actions.act_window">
+        <field name="name">Profit &amp; Loss</field>
+        <field name="res_model">fms.profit.loss.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_fms_cash_book_wizard_form" model="ir.ui.view">
+        <field name="name">fms.cash.book.wizard.form</field>
+        <field name="model">fms.cash.book.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cash / Bank Book">
+                <group>
+                    <group>
+                        <field name="book_type" widget="radio" options="{'horizontal': true}"/>
+                        <field name="journal_id" options="{'no_create': True}"/>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view" type="object" string="View" class="btn-primary"/>
+                    <button name="action_print" type="object" string="Print PDF"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_fms_cash_book_wizard" model="ir.actions.act_window">
+        <field name="name">Cash Book</field>
+        <field name="res_model">fms.cash.book.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_book_type': 'cash'}</field>
+    </record>
+    <record id="action_fms_bank_book_wizard" model="ir.actions.act_window">
+        <field name="name">Bank Book</field>
+        <field name="res_model">fms.cash.book.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_book_type': 'bank'}</field>
+    </record>
+
+    <!-- Purchase / sale / expense ledgers and tax records: journal items -->
+    <record id="action_fms_purchase_ledger" model="ir.actions.act_window">
+        <field name="name">Purchase Ledger</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="view_id" ref="account.view_move_line_tree"/>
+        <field name="domain">[('journal_id.type', '=', 'purchase'), ('display_type', 'not in', ('line_section', 'line_subsection', 'line_note')), ('parent_state', '=', 'posted')]</field>
+        <field name="context">{'search_default_group_by_partner': 1, 'create': 0}</field>
+    </record>
+    <record id="action_fms_sale_ledger" model="ir.actions.act_window">
+        <field name="name">Sale Ledger</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="view_id" ref="account.view_move_line_tree"/>
+        <field name="domain">[('journal_id.type', '=', 'sale'), ('display_type', 'not in', ('line_section', 'line_subsection', 'line_note')), ('parent_state', '=', 'posted')]</field>
+        <field name="context">{'search_default_group_by_partner': 1, 'create': 0}</field>
+    </record>
+    <record id="action_fms_expense_ledger" model="ir.actions.act_window">
+        <field name="name">Expense Ledger</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="view_id" ref="account.view_move_line_tree"/>
+        <field name="domain">[('account_type', 'in', ('expense', 'expense_direct_cost', 'expense_depreciation')), ('parent_state', '=', 'posted')]</field>
+        <field name="context">{'search_default_group_by_account': 1, 'create': 0}</field>
+    </record>
+    <record id="action_fms_tax_records" model="ir.actions.act_window">
+        <field name="name">Tax Records</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_id" ref="account.view_move_line_tree"/>
+        <field name="domain">[('tax_line_id', '!=', False), ('parent_state', '=', 'posted')]</field>
+        <field name="context">{'create': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No tax recorded yet</p>
+            <p>Sales tax and withholding tax charged on invoices and bills are listed here, ready for tax filing.</p>
+        </field>
+    </record>
+
+    <!-- Expense summary by category -->
+    <record id="action_fms_expense_summary" model="ir.actions.act_window">
+        <field name="name">Expense Summary</field>
+        <field name="res_model">hr.expense</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="context">{'pivot_row_groupby': ['product_id'], 'pivot_column_groupby': ['date:month'], 'pivot_measures': ['total_amount']}</field>
+    </record>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fms_stock_report_wizard,fms.stock.report.wizard,model_fms_stock_report_wizard,stock.group_stock_user,1,1,1,1
+access_fms_daily_production_wizard,fms.daily.production.wizard,model_fms_daily_production_wizard,base.group_user,1,1,1,1

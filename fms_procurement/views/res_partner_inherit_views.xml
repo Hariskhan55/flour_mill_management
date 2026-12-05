@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_inherit_fms_procurement" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.fms.procurement</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="fms_base.view_partner_form_inherit_fms_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fms_buyer_type']" position="before">
+                <field name="dealer_type"
+                       invisible="fms_partner_role not in ('supplier', 'both')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

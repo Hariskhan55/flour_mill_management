@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_category_finished_goods" model="product.category">
+        <field name="name">Main Flour Products - Flour Mill</field>
+        <field name="parent_id" ref="product.product_category_goods"/>
+    </record>
+    <record id="product_category_bran" model="product.category">
+        <field name="name">Bran &amp; Fibre Products - Flour Mill</field>
+        <field name="parent_id" ref="product.product_category_goods"/>
+    </record>
+</odoo>

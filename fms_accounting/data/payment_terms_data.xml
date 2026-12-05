@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Note: Odoo's own account module already ships a default "Immediate
+    Payment" term (account.account_payment_term_immediate), so this module
+    does not create a duplicate. It only adds the two dealer-credit terms
+    the flour mill actually needs on top of that.
+-->
+<odoo noupdate="1">
+    <record id="payment_term_15_days" model="account.payment.term">
+        <field name="name">15 Days Credit</field>
+        <field name="line_ids" eval="[(5, 0, 0), (0, 0, {
+            'value': 'percent',
+            'value_amount': 100,
+            'nb_days': 15,
+        })]"/>
+    </record>
+
+    <record id="payment_term_30_days" model="account.payment.term">
+        <field name="name">30 Days Credit</field>
+        <field name="line_ids" eval="[(5, 0, 0), (0, 0, {
+            'value': 'percent',
+            'value_amount': 100,
+            'nb_days': 30,
+        })]"/>
+    </record>
+</odoo>

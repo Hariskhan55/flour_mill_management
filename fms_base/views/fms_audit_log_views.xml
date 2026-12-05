@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fms_audit_log_list" model="ir.ui.view">
+        <field name="name">fms.audit.log.list</field>
+        <field name="model">fms.audit.log</field>
+        <field name="arch" type="xml">
+            <list string="Activity Log" create="false" edit="false">
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="model_description"/>
+                <field name="record_name"/>
+                <field name="action" widget="badge"
+                       decoration-success="action == 'create'"
+                       decoration-info="action == 'write'"
+                       decoration-danger="action == 'unlink'"/>
+                <field name="changes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fms_audit_log_form" model="ir.ui.view">
+        <field name="name">fms.audit.log.form</field>
+        <field name="model">fms.audit.log</field>
+        <field name="arch" type="xml">
+            <form string="Activity" create="false" edit="false">
+                <header>
+                    <button name="action_open_record" type="object" string="Open Document"
+                            invisible="action == 'unlink'"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="user_id"/>
+                            <field name="action"/>
+                        </group>
+                        <group>
+                            <field name="model_description"/>
+                            <field name="record_name"/>
+                            <field name="model" groups="base.group_no_one"/>
+                            <field name="res_id" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                    <field name="changes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fms_audit_log_search" model="ir.ui.view">
+        <field name="name">fms.audit.log.search</field>
+        <field name="model">fms.audit.log</field>
+        <field name="arch" type="xml">
+            <search string="Activity Log">
+                <field name="record_name"/>
+                <field name="user_id"/>
+                <field name="model_description"/>
+                <field name="changes"/>
+                <filter name="created" string="Created" domain="[('action', '=', 'create')]"/>
+                <filter name="changed" string="Changed" domain="[('action', '=', 'write')]"/>
+                <filter name="deleted" string="Deleted" domain="[('action', '=', 'unlink')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_by_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_model" string="Document Type" context="{'group_by': 'model_description'}"/>
+                    <filter name="group_by_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fms_audit_log" model="ir.actions.act_window">
+        <field name="name">Activity Log</field>
+        <field name="res_model">fms.audit.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fms_audit_log_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No activity recorded yet</p>
+            <p>Every create, change and delete on flour mill documents is listed here.</p>
+        </field>
+    </record>
+
+    <!--
+        The Activity Log menu is placed by fms_dashboard, under Odoo's own
+        Accounting app beside the owner's dashboard: fms_base depends on base
+        alone, so it cannot reach an app menu from here.
+    -->
+</odoo>

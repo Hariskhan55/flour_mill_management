@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form -->
+    <record id="view_fms_accounting_setup_wizard_form" model="ir.ui.view">
+        <field name="name">fms.accounting.setup.wizard.form</field>
+        <field name="model">fms.accounting.setup.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Flour Mill Accounting Setup">
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="is_configured">
+                        Wastage recorded by the Wheat Washing &amp; Cleaning module is
+                        currently tracked as a stock quantity only. Click the button
+                        below to also value it in Accounting.
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="not is_configured">
+                        Wastage accounting is already configured for this company.
+                    </div>
+                    <group>
+                        <field name="company_id" options="{'no_create': True}"/>
+                        <field name="wheat_categ_id" readonly="1"/>
+                        <field name="current_valuation" readonly="1"/>
+                        <field name="valuation_account_id" readonly="1"/>
+                        <field name="wastage_account_id" readonly="1"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_configure_wastage_accounting" type="object"
+                            string="Configure Wastage Accounting" class="btn-primary"
+                            invisible="is_configured"
+                            confirm="This will set the Wheat product's inventory valuation to Perpetual (real-time) and create/assign the accounts shown above. Continue?"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fms_accounting_setup_wizard" model="ir.actions.act_window">
+        <field name="name">Flour Mill Accounting Setup</field>
+        <field name="res_model">fms.accounting.setup.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu: placed under Accounting > Configuration -->
+    <menuitem id="menu_fms_accounting_setup_wizard"
+              name="Flour Mill Accounting Setup"
+              parent="account.menu_finance_configuration"
+              action="action_fms_accounting_setup_wizard"
+              sequence="99"/>
+
+</odoo>

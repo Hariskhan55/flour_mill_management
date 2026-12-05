@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_fms_salary_advance_form" model="ir.ui.view">
+        <field name="name">fms.salary.advance.form</field>
+        <field name="model">fms.salary.advance</field>
+        <field name="arch" type="xml">
+            <form string="Salary Advance">
+                <header>
+                    <button name="action_approve" type="object" string="Approve &amp; Pay"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            confirm="This posts the advance as paid from the Cash/Bank journal. Continue?"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'settled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,settled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="reason"/>
+                            <field name="payment_method" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="recovered_amount" readonly="1"/>
+                            <field name="balance" readonly="1"/>
+                            <field name="move_id" invisible="not move_id"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_fms_salary_advance_list" model="ir.ui.view">
+        <field name="name">fms.salary.advance.list</field>
+        <field name="model">fms.salary.advance</field>
+        <field name="arch" type="xml">
+            <list string="Salary Advances" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="date"/>
+                <field name="amount" sum="Total Advanced"/>
+                <field name="recovered_amount" sum="Total Recovered"/>
+                <field name="balance" sum="Total Outstanding"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'settled'"
+                       decoration-info="state == 'approved'"
+                       decoration-muted="state in ('draft', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_fms_salary_advance_search" model="ir.ui.view">
+        <field name="name">fms.salary.advance.search</field>
+        <field name="model">fms.salary.advance</field>
+        <field name="arch" type="xml">
+            <search string="Search Salary Advances">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="settled" string="Fully Recovered" domain="[('state', '=', 'settled')]"/>
+                <group>
+                    <filter name="group_by_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fms_salary_advance" model="ir.actions.act_window">
+        <field name="name">Salary Advances</field>
+        <field name="res_model">fms.salary.advance</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fms_salary_advance_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">
+                Create a new salary advance
+            </p>
+            <p>
+                Record an advance or loan given to an employee against their
+                salary, and track how much has been recovered.
+            </p>
+        </field>
+    </record>
+
+    <!-- The menu is placed by views/fms_hr_menus.xml, under the Payroll app. -->
+
+</odoo>

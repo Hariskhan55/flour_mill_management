@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fms_cleaning_batch_stock_user,fms.cleaning.batch.stock.user,model_fms_cleaning_batch,stock.group_stock_user,1,1,1,0
+access_fms_cleaning_batch_stock_manager,fms.cleaning.batch.stock.manager,model_fms_cleaning_batch,stock.group_stock_manager,1,1,1,1
+access_fms_cleaning_step_stock_user,fms.cleaning.step.stock.user,model_fms_cleaning_step,stock.group_stock_user,1,1,1,1
+access_fms_cleaning_byproduct_stock_user,fms.cleaning.byproduct.stock.user,model_fms_cleaning_byproduct,stock.group_stock_user,1,1,1,1

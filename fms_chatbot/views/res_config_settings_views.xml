@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Settings > General Settings > Flour Mill Chat (right after Discuss) -->
+    <record id="res_config_settings_view_form_inherit_fms_chatbot" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.fms.chatbot</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='discuss']" position="after">
+                <block title="Flour Mill Chat" id="fms_chatbot">
+                    <setting id="fms_chatbot_setting"
+                             help="Let the mill owner ask the Flour Mill Chat Room for live figures in Discuss (browser or phone).">
+                        <field name="fms_chatbot_enabled"/>
+                        <div class="content-group" invisible="not fms_chatbot_enabled">
+                            <div class="row mt16">
+                                <label for="fms_chatbot_owner_id" class="col-lg-4 o_light_label"/>
+                                <field name="fms_chatbot_owner_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="text-muted mt8">
+                                Open Discuss and chat with "Flour Mill Chat Room". Send "help" to see every command.
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

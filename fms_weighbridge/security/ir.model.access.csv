@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fms_weighbridge_entry_purchase_user,fms.weighbridge.entry.purchase.user,model_fms_weighbridge_entry,purchase.group_purchase_user,1,1,1,0
+access_fms_weighbridge_entry_purchase_manager,fms.weighbridge.entry.purchase.manager,model_fms_weighbridge_entry,purchase.group_purchase_manager,1,1,1,1
+access_fms_weighbridge_entry_kanta,fms.weighbridge.entry.kanta,model_fms_weighbridge_entry,fms_base.group_fms_kanta_operator,1,1,1,0

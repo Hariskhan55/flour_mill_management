@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="equipment_category_roller_mill" model="maintenance.equipment.category">
+        <field name="name">Roller Mill</field>
+    </record>
+    <record id="equipment_category_chakki" model="maintenance.equipment.category">
+        <field name="name">Chakki (Stone Mill)</field>
+    </record>
+    <record id="equipment_category_cleaning" model="maintenance.equipment.category">
+        <field name="name">Cleaning &amp; Washing Machine</field>
+    </record>
+    <record id="equipment_category_sifter" model="maintenance.equipment.category">
+        <field name="name">Plansifter / Purifier</field>
+    </record>
+    <record id="equipment_category_packing" model="maintenance.equipment.category">
+        <field name="name">Packing &amp; Stitching Machine</field>
+    </record>
+    <record id="equipment_category_power" model="maintenance.equipment.category">
+        <field name="name">Generator / Electrical</field>
+    </record>
+    <record id="equipment_category_kanta" model="maintenance.equipment.category">
+        <field name="name">Weighbridge (Kanta)</field>
+    </record>
+</odoo>

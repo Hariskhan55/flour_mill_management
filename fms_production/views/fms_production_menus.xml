@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Milling is ordinary Odoo manufacturing, so the milling screens sit in
+    Odoo's own Manufacturing app. Products and Bills of Materials are Odoo's
+    own menus and are not repeated here.
+-->
+<odoo>
+    <record id="action_fms_finished_goods_stock" model="ir.actions.act_window">
+        <field name="name">Finished Goods Stock</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fms_wheat_stock.view_fms_stock_quant_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('fms_wheat_stock.view_fms_stock_quant_pivot')})]"/>
+        <field name="domain" eval="[('location_id.usage', '=', 'internal'), ('product_id.categ_id', 'in', [ref('product_category_finished_goods'), ref('product_category_bran'), ref('fms_cleaning.product_category_byproducts')])]"/>
+        <field name="context">{'search_default_fms_group_by_category': 1}</field>
+    </record>
+
+    <!-- Manufacturing > Operations -->
+    <menuitem id="menu_fms_milling_orders" name="Milling Batches"
+              parent="mrp.menu_mrp_manufacturing" action="action_fms_milling_orders"
+              sequence="6" groups="mrp.group_mrp_user"/>
+
+    <!-- The daily production and yield reports read across Manufacturing,
+         Inventory and Accounting, so fms_dashboard places them once in the
+         Flour Mill app, where the accountant can reach them too. -->
+
+    <!-- Inventory > Products -->
+    <menuitem id="menu_fms_finished_goods_stock" name="Finished Goods Stock"
+              parent="stock.menu_stock_inventory_control" action="action_fms_finished_goods_stock"
+              sequence="13" groups="stock.group_stock_user"/>
+</odoo>

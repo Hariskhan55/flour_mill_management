@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    By-products that come out of wheat cleaning. Names vary by mill: rename
+    them freely from Inventory > Products, the system tracks them the same way.
+-->
+<odoo noupdate="1">
+    <record id="product_category_byproducts" model="product.category">
+        <field name="name">Other By-products - Flour Mill</field>
+        <field name="parent_id" ref="product.product_category_goods"/>
+    </record>
+
+    <record id="product_mamni" model="product.product">
+        <field name="name">Mamni (Fine Screenings)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">none</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="categ_id" ref="product_category_byproducts"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Fine broken grain and husk from cleaning. Poultry and animal feed.</field>
+    </record>
+
+    <record id="product_refraction" model="product.product">
+        <field name="name">Refraction (Cleaning Waste)</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">none</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="categ_id" ref="product_category_byproducts"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="description_sale">Dust, stones and impurities removed during cleaning. Disposal or low-value feed.</field>
+    </record>
+</odoo>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fms_packing_order_form" model="ir.ui.view">
+        <field name="name">fms.packing.order.form</field>
+        <field name="model">fms.packing.order</field>
+        <field name="arch" type="xml">
+            <form string="Packing Order">
+                <header>
+                    <button name="action_done" type="object" string="Mark as Packed"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            confirm="This takes the empty bags (bardana) out of stock. Continue?"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="allowed_bag_uom_ids" invisible="1"/>
+                            <field name="product_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="bag_uom_id" options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="bag_count" readonly="state != 'draft'"/>
+                            <field name="quantity_kg"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="employee_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="bardana_product_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="bardana_move_id" invisible="not bardana_move_id"/>
+                        </group>
+                    </group>
+                    <group string="Packaging Cost">
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="bag_cost" readonly="state != 'draft'"/>
+                            <field name="other_cost_per_bag" readonly="state != 'draft'"/>
+                            <field name="cost_per_bag"/>
+                        </group>
+                        <group>
+                            <field name="total_packaging_cost"/>
+                            <field name="packaging_cost_per_kg"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fms_packing_order_list" model="ir.ui.view">
+        <field name="name">fms.packing.order.list</field>
+        <field name="model">fms.packing.order</field>
+        <field name="arch" type="xml">
+            <list string="Packing Orders" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="bag_uom_id"/>
+                <field name="bag_count" sum="Total Bags"/>
+                <field name="quantity_kg" sum="Total kg"/>
+                <field name="cost_per_bag" optional="show"/>
+                <field name="total_packaging_cost" sum="Total Cost"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fms_packing_order_pivot" model="ir.ui.view">
+        <field name="name">fms.packing.order.pivot</field>
+        <field name="model">fms.packing.order</field>
+        <field name="arch" type="xml">
+            <pivot string="Packing">
+                <field name="product_id" type="row"/>
+                <field name="bag_uom_id" type="col"/>
+                <field name="bag_count" type="measure"/>
+                <field name="total_packaging_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fms_packing_order_search" model="ir.ui.view">
+        <field name="name">fms.packing.order.search</field>
+        <field name="model">fms.packing.order</field>
+        <field name="arch" type="xml">
+            <search string="Packing Orders">
+                <field name="name"/>
+                <field name="product_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Packed" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_by_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_by_bag" string="Bag Size" context="{'group_by': 'bag_uom_id'}"/>
+                    <filter name="group_by_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fms_packing_order" model="ir.actions.act_window">
+        <field name="name">Packing (Bags)</field>
+        <field name="res_model">fms.packing.order</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_fms_packing_order_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">Pack finished goods into bags</p>
+            <p>Record how many 10, 20, 50 or 100 kg bags were packed; the empty bags are taken out of stock and the packaging cost is tracked per bag.</p>
+        </field>
+    </record>
+
+    <!--
+        Bagging finished flour is a step Odoo has no app for, so it gets its
+        own. The empty bags themselves are ordinary stock and ordinary
+        purchases, so they stay in Odoo's Inventory and Purchase apps below.
+    -->
+    <menuitem id="menu_fms_packing_root" name="Packing"
+              web_icon="fms_packaging,static/description/icon.png"
+              sequence="53"/>
+
+    <menuitem id="menu_fms_packing_order" name="Packing Orders"
+              parent="menu_fms_packing_root" action="action_fms_packing_order"
+              sequence="10" groups="stock.group_stock_user"/>
+
+    <!-- Inventory > Products -->
+    <menuitem id="menu_fms_bardana_stock" name="Bardana (Empty Bag) Stock"
+              parent="stock.menu_stock_inventory_control" action="action_fms_bardana_stock"
+              sequence="14" groups="stock.group_stock_user"/>
+
+    <!-- Purchase > Products -->
+    <menuitem id="menu_fms_bardana_products" name="Bardana (Empty Bags)"
+              parent="purchase.menu_purchase_products" action="action_fms_bardana_products"
+              sequence="15" groups="purchase.group_purchase_manager"/>
+</odoo>

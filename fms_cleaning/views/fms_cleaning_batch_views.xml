@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_fms_cleaning_batch_form" model="ir.ui.view">
+        <field name="name">fms.cleaning.batch.form</field>
+        <field name="model">fms.cleaning.batch</field>
+        <field name="arch" type="xml">
+            <form string="Cleaning Batch">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            confirm="This will move the wheat to the Cleaning Area, record the wastage as a loss and put the recovered by-products into stock. Continue?"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source_lot_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="source_location_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="purchase_order_id" readonly="1"/>
+                            <field name="quality_grade" readonly="1"/>
+                        </group>
+                        <group name="batch_info">
+                            <field name="batch_date" readonly="state != 'draft'"/>
+                            <field name="operator_id" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Washing Details">
+                        <group>
+                            <field name="uom_id" options="{'no_open': True}"/>
+                            <field name="input_quantity" readonly="state != 'draft'"/>
+                            <field name="output_quantity" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="wastage_quantity" readonly="1"/>
+                            <field name="wastage_percentage" readonly="1"/>
+                            <field name="byproduct_quantity" readonly="1"/>
+                            <field name="net_loss_quantity" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cleaning Process Log" name="steps">
+                            <field name="step_ids" readonly="state == 'cancelled'">
+                                <list editable="bottom">
+                                    <field name="step_type"/>
+                                    <field name="start_datetime"/>
+                                    <field name="end_datetime"/>
+                                    <field name="duration_hours" widget="float_time" sum="Total"/>
+                                    <field name="water_used" sum="Total Water"/>
+                                    <field name="moisture_before"/>
+                                    <field name="moisture_after"/>
+                                    <field name="operator_id" optional="show"/>
+                                    <field name="notes" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="By-products Recovered" name="byproducts">
+                            <field name="byproduct_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="quantity" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Stock Movement" name="stock_moves" invisible="not move_in_id">
+                            <group>
+                                <field name="move_in_id" readonly="1"/>
+                                <field name="move_loss_id" readonly="1"/>
+                                <field name="move_byproduct_ids" readonly="1" widget="many2many_tags"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_fms_cleaning_batch_list" model="ir.ui.view">
+        <field name="name">fms.cleaning.batch.list</field>
+        <field name="model">fms.cleaning.batch</field>
+        <field name="arch" type="xml">
+            <list string="Cleaning Batches" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="batch_date"/>
+                <field name="source_lot_id"/>
+                <field name="purchase_order_id" optional="show"/>
+                <field name="quality_grade" optional="show"/>
+                <field name="input_quantity" sum="Total Input"/>
+                <field name="output_quantity" sum="Total Output"/>
+                <field name="wastage_quantity" sum="Total Wastage"/>
+                <field name="byproduct_quantity" sum="Total By-products" optional="show"/>
+                <field name="wastage_percentage" avg="Avg Wastage %"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
+                       decoration-info="state == 'draft'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_fms_cleaning_batch_search" model="ir.ui.view">
+        <field name="name">fms.cleaning.batch.search</field>
+        <field name="model">fms.cleaning.batch</field>
+        <field name="arch" type="xml">
+            <search string="Search Cleaning Batches">
+                <field name="name"/>
+                <field name="source_lot_id"/>
+                <field name="purchase_order_id"/>
+                <field name="operator_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="filter_batch_date" string="Batch Date" date="batch_date"/>
+                <group>
+                    <filter name="group_by_lot" string="Wheat Lot" context="{'group_by': 'source_lot_id'}"/>
+                    <filter name="group_by_po" string="Purchase Order" context="{'group_by': 'purchase_order_id'}"/>
+                    <filter name="group_by_grade" string="Quality Grade" context="{'group_by': 'quality_grade'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_day" string="Day" context="{'group_by': 'batch_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fms_cleaning_batch" model="ir.actions.act_window">
+        <field name="name">Washing &amp; Cleaning</field>
+        <field name="res_model">fms.cleaning.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fms_cleaning_batch_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">
+                Create a new wheat cleaning batch
+            </p>
+            <p>
+                Record wheat sent for washing/cleaning from a stock lot, and the
+                clean output quantity produced, with automatic wastage tracking.
+            </p>
+        </field>
+    </record>
+
+    <!--
+        Washing and cleaning the wheat is a step Odoo has no app for, so it
+        gets its own. The root menu carries no groups: Odoo hides it by itself
+        for a user who can reach none of its children.
+    -->
+    <menuitem id="menu_fms_cleaning_root"
+              name="Washing &amp; Cleaning"
+              web_icon="fms_cleaning,static/description/icon.png"
+              sequence="51"/>
+
+    <menuitem id="menu_fms_cleaning_batch"
+              name="Cleaning Batches"
+              parent="menu_fms_cleaning_root"
+              action="action_fms_cleaning_batch"
+              sequence="10"
+              groups="stock.group_stock_user"/>
+
+</odoo>

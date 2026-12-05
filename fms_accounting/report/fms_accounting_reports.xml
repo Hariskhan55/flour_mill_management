@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fms_dealer_ledger" model="ir.actions.report">
+        <field name="name">Dealer Ledger</field>
+        <field name="model">fms.dealer.ledger.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fms_accounting.report_fms_dealer_ledger</field>
+        <field name="report_file">fms_accounting.report_fms_dealer_ledger</field>
+        <field name="print_report_name">'Ledger - %s' % (object.partner_id.name)</field>
+    </record>
+    <record id="action_report_fms_profit_loss" model="ir.actions.report">
+        <field name="name">Profit &amp; Loss Statement</field>
+        <field name="model">fms.profit.loss.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fms_accounting.report_fms_profit_loss</field>
+        <field name="report_file">fms_accounting.report_fms_profit_loss</field>
+        <field name="print_report_name">'Profit and Loss %s to %s' % (object.date_from, object.date_to)</field>
+    </record>
+    <record id="action_report_fms_cash_book" model="ir.actions.report">
+        <field name="name">Cash / Bank Book</field>
+        <field name="model">fms.cash.book.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fms_accounting.report_fms_cash_book</field>
+        <field name="report_file">fms_accounting.report_fms_cash_book</field>
+        <field name="print_report_name">'%s %s to %s' % (object.journal_id.name, object.date_from, object.date_to)</field>
+    </record>
+
+    <template id="report_fms_dealer_ledger">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="data" t-value="o.get_ledger_data()"/>
+                    <t t-set="cur" t-value="o.currency_id"/>
+                    <div class="page">
+                        <h2>Dealer Ledger</h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Dealer:</strong> <span t-field="o.partner_id.commercial_partner_id.name"/><br/>
+                                <t t-if="o.partner_id.commercial_partner_id.cnic"><strong>CNIC:</strong> <span t-field="o.partner_id.commercial_partner_id.cnic"/><br/></t>
+                                <t t-if="o.partner_id.commercial_partner_id.phone"><strong>Contact:</strong> <span t-field="o.partner_id.commercial_partner_id.phone"/></t>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Period:</strong> <span t-field="o.date_from"/> to <span t-field="o.date_to"/>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Voucher</th>
+                                    <th>Journal</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Debit</th>
+                                    <th class="text-end">Credit</th>
+                                    <th class="text-end">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="fw-bold">
+                                    <td colspan="6">Opening Balance</td>
+                                    <td class="text-end">
+                                        <span t-esc="abs(data['opening'])" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <span t-esc="'Dr' if data['opening'] &gt;= 0 else 'Cr'"/>
+                                    </td>
+                                </tr>
+                                <tr t-foreach="data['lines']" t-as="line">
+                                    <td><span t-esc="line['date']" t-options="{'widget': 'date'}"/></td>
+                                    <td><span t-esc="line['voucher']"/></td>
+                                    <td><span t-esc="line['journal']"/></td>
+                                    <td><span t-esc="line['description']"/></td>
+                                    <td class="text-end"><span t-if="line['debit']" t-esc="line['debit']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-if="line['credit']" t-esc="line['credit']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end">
+                                        <span t-esc="abs(line['balance'])" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <span t-esc="'Dr' if line['balance'] &gt;= 0 else 'Cr'"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="4">Total / Closing Balance</td>
+                                    <td class="text-end"><span t-esc="data['total_debit']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-esc="data['total_credit']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end">
+                                        <span t-esc="abs(data['closing'])" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <span t-esc="'Dr' if data['closing'] &gt;= 0 else 'Cr'"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p class="text-muted small">Dr = the dealer owes the mill. Cr = the mill owes the dealer.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_fms_profit_loss">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="data" t-value="o.get_profit_loss_data()"/>
+                    <t t-set="cur" t-value="o.currency_id"/>
+                    <div class="page">
+                        <h2>Profit &amp; Loss Statement</h2>
+                        <p><strong>Period:</strong> <span t-field="o.date_from"/> to <span t-field="o.date_to"/></p>
+                        <table class="table table-sm">
+                            <t t-foreach="data['order']" t-as="key">
+                                <t t-set="section" t-value="data['sections'][key]"/>
+                                <tr class="table-light fw-bold">
+                                    <td colspan="2"><span t-esc="section['label']"/></td>
+                                </tr>
+                                <tr t-foreach="section['accounts']" t-as="account">
+                                    <td class="ps-4"><span t-esc="account['code']"/> <span t-esc="account['name']"/></td>
+                                    <td class="text-end"><span t-esc="account['amount']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                </tr>
+                                <tr t-if="not section['accounts']">
+                                    <td class="ps-4 text-muted" colspan="2">Nothing in this period</td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td class="ps-4">Total <span t-esc="section['label']"/></td>
+                                    <td class="text-end"><span t-esc="section['total']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                </tr>
+                                <tr t-if="key == 'cost_of_sales'" class="fw-bold border-top border-dark">
+                                    <td>Gross Profit (Sales - Cost of Sales)</td>
+                                    <td class="text-end"><span t-esc="data['gross_profit']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                </tr>
+                            </t>
+                            <tr t-attf-class="fw-bold fs-5 border-top border-dark {{ 'text-success' if data['net_profit'] &gt;= 0 else 'text-danger' }}">
+                                <td><t t-if="data['net_profit'] &gt;= 0">Net Profit</t><t t-else="">Net Loss</t></td>
+                                <td class="text-end"><span t-esc="data['net_profit']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_fms_cash_book">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="data" t-value="o.get_book_data()"/>
+                    <t t-set="cur" t-value="o.currency_id"/>
+                    <div class="page">
+                        <h2><span t-field="o.book_type"/>: <span t-field="o.journal_id.name"/></h2>
+                        <p>
+                            <strong>Account:</strong> <span t-esc="data['account']"/>
+                            &#160; <strong>Period:</strong> <span t-field="o.date_from"/> to <span t-field="o.date_to"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Voucher</th>
+                                    <th>Party</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Receipt</th>
+                                    <th class="text-end">Payment</th>
+                                    <th class="text-end">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="fw-bold">
+                                    <td colspan="6">Opening Balance</td>
+                                    <td class="text-end"><span t-esc="data['opening']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                </tr>
+                                <tr t-foreach="data['lines']" t-as="line">
+                                    <td><span t-esc="line['date']" t-options="{'widget': 'date'}"/></td>
+                                    <td><span t-esc="line['voucher']"/></td>
+                                    <td><span t-esc="line['partner']"/></td>
+                                    <td><span t-esc="line['description']"/></td>
+                                    <td class="text-end"><span t-if="line['receipt']" t-esc="line['receipt']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-if="line['payment']" t-esc="line['payment']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-esc="line['balance']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="4">Total / Closing Balance</td>
+                                    <td class="text-end"><span t-esc="data['total_receipt']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-esc="data['total_payment']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                    <td class="text-end"><span t-esc="data['closing']" t-options="{'widget': 'monetary', 'display_currency': cur}"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Payment receipt: show how it was paid (cash / bank / cheque / online) -->
+    <template id="report_payment_receipt_document_inherit_fms" inherit_id="account.report_payment_receipt_document">
+        <xpath expr="//div[@name='payment_method']" position="after">
+            <div class="col-6" t-if="o.fms_payment_mode">
+                Paid By: <span t-field="o.fms_payment_mode"/>
+                <t t-if="o.fms_payment_mode == 'cheque' and o.cheque_number">
+                    (Cheque No. <span t-field="o.cheque_number"/><t t-if="o.cheque_bank">, <span t-field="o.cheque_bank"/></t><t t-if="o.cheque_date">, <span t-field="o.cheque_date"/></t>)
+                </t>
+            </div>
+        </xpath>
+    </template>
+</odoo>

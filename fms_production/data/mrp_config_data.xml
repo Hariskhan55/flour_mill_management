@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Milling produces by-products, so show the by-product screens to everyone -->
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_byproducts'))]"/>
+    </record>
+
+    <!-- Milling takes clean wheat from the Cleaning Area and puts finished
+         goods in the Finished Goods Store (safe to run again on upgrade) -->
+    <function model="mrp.production" name="_fms_configure_manufacturing_locations"/>
+</odoo>

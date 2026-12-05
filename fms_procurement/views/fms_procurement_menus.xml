@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Wheat procurement is ordinary Odoo purchasing, so its screens sit inside
+    Odoo's own Purchase app next to the standard Purchase Orders, and the
+    supplier payments sit in Accounting where every other payment lives.
+-->
+<odoo>
+    <!-- Purchase > Orders. Dealers are in Odoo's own Contacts app. -->
+    <menuitem id="menu_fms_wheat_purchases" name="Wheat Purchases"
+              parent="purchase.menu_procurement_management" action="action_fms_wheat_purchases"
+              sequence="4" groups="fms_base.group_fms_accountant"/>
+    <menuitem id="menu_fms_government_quota" name="Government Quota"
+              parent="purchase.menu_procurement_management" action="action_fms_government_quota"
+              sequence="5" groups="fms_base.group_fms_accountant"/>
+
+    <!-- Accounting > Vendors -->
+    <menuitem id="menu_fms_supplier_payments" name="Supplier Payments &amp; Advances"
+              parent="account.menu_finance_payables" action="action_fms_supplier_payments"
+              sequence="30" groups="fms_base.group_fms_accountant"/>
+</odoo>

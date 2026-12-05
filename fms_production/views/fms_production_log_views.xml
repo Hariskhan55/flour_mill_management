@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_fms_production_log_form" model="ir.ui.view">
+        <field name="name">fms.production.log.form</field>
+        <field name="model">fms.production.log</field>
+        <field name="arch" type="xml">
+            <form string="Production Log">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="production_id" options="{'no_create': True}"/>
+                            <field name="log_datetime"/>
+                            <field name="shift"/>
+                            <field name="machine_id" options="{'no_create': True}"/>
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <field name="operator_id"/>
+                        </group>
+                        <group>
+                            <field name="wheat_input_qty"/>
+                            <field name="total_output_qty" readonly="1"/>
+                            <field name="log_yield_percentage" readonly="1"/>
+                            <field name="wastage_qty" readonly="1"/>
+                            <field name="wastage_percentage" readonly="1"/>
+                            <field name="allowed_product_ids" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Output Produced" name="output">
+                            <field name="output_line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"
+                                           domain="[('id', 'in', parent.allowed_product_ids)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="quantity" sum="Total Output"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_fms_production_log_list" model="ir.ui.view">
+        <field name="name">fms.production.log.list</field>
+        <field name="model">fms.production.log</field>
+        <field name="arch" type="xml">
+            <list string="Production Logs">
+                <field name="name"/>
+                <field name="log_datetime"/>
+                <field name="production_id"/>
+                <field name="shift"/>
+                <field name="machine_id" optional="show"/>
+                <field name="employee_id" optional="show"/>
+                <field name="wheat_input_qty" sum="Total Wheat Input"/>
+                <field name="total_output_qty" sum="Total Output"/>
+                <field name="wastage_qty" sum="Total Wastage" optional="show"/>
+                <field name="log_yield_percentage" avg="Avg Yield %"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fms_production_log_pivot" model="ir.ui.view">
+        <field name="name">fms.production.log.pivot</field>
+        <field name="model">fms.production.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Wheat Used vs Output">
+                <field name="log_date" type="row" interval="day"/>
+                <field name="wheat_input_qty" type="measure"/>
+                <field name="total_output_qty" type="measure"/>
+                <field name="wastage_qty" type="measure"/>
+                <field name="log_yield_percentage" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fms_production_log_graph" model="ir.ui.view">
+        <field name="name">fms.production.log.graph</field>
+        <field name="model">fms.production.log</field>
+        <field name="arch" type="xml">
+            <graph string="Yield %" type="line">
+                <field name="log_date" interval="day"/>
+                <field name="log_yield_percentage" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_fms_production_log_search" model="ir.ui.view">
+        <field name="name">fms.production.log.search</field>
+        <field name="model">fms.production.log</field>
+        <field name="arch" type="xml">
+            <search string="Search Production Logs">
+                <field name="name"/>
+                <field name="production_id"/>
+                <field name="machine_id"/>
+                <field name="employee_id"/>
+                <field name="operator_id"/>
+                <filter name="morning" string="Morning Shift" domain="[('shift', '=', 'morning')]"/>
+                <filter name="evening" string="Evening Shift" domain="[('shift', '=', 'evening')]"/>
+                <filter name="night" string="Night Shift" domain="[('shift', '=', 'night')]"/>
+                <separator/>
+                <filter name="filter_log_date" string="Date" date="log_date"/>
+                <group>
+                    <filter name="group_by_production" string="Manufacturing Order" context="{'group_by': 'production_id'}"/>
+                    <filter name="group_by_shift" string="Shift" context="{'group_by': 'shift'}"/>
+                    <filter name="group_by_machine" string="Machine" context="{'group_by': 'machine_id'}"/>
+                    <filter name="group_by_employee" string="Operator" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_by_date" string="Date" context="{'group_by': 'log_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fms_production_log" model="ir.actions.act_window">
+        <field name="name">Production Logs</field>
+        <field name="res_model">fms.production.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_fms_production_log_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">
+                Create a new hourly production log
+            </p>
+            <p>
+                Record wheat fed into a machine and each product it produced
+                during the hour or shift, linked to the milling batch.
+            </p>
+        </field>
+    </record>
+
+    <!-- Daily production report: output per product, per day / shift / machine -->
+    <record id="view_fms_production_log_line_list" model="ir.ui.view">
+        <field name="name">fms.production.log.line.list</field>
+        <field name="model">fms.production.log.line</field>
+        <field name="arch" type="xml">
+            <list string="Production Output" create="false" edit="false">
+                <field name="log_datetime"/>
+                <field name="log_id"/>
+                <field name="production_id"/>
+                <field name="shift"/>
+                <field name="machine_id" optional="show"/>
+                <field name="employee_id" optional="hide"/>
+                <field name="product_id"/>
+                <field name="quantity" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fms_production_log_line_pivot" model="ir.ui.view">
+        <field name="name">fms.production.log.line.pivot</field>
+        <field name="model">fms.production.log.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Daily Production">
+                <field name="log_date" type="row" interval="day"/>
+                <field name="product_id" type="col"/>
+                <field name="quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fms_production_log_line_graph" model="ir.ui.view">
+        <field name="name">fms.production.log.line.graph</field>
+        <field name="model">fms.production.log.line</field>
+        <field name="arch" type="xml">
+            <graph string="Daily Production" type="bar" stacked="1">
+                <field name="log_date" interval="day"/>
+                <field name="product_id"/>
+                <field name="quantity" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_fms_production_log_line_search" model="ir.ui.view">
+        <field name="name">fms.production.log.line.search</field>
+        <field name="model">fms.production.log.line</field>
+        <field name="arch" type="xml">
+            <search string="Production Output">
+                <field name="product_id"/>
+                <field name="production_id"/>
+                <field name="machine_id"/>
+                <field name="employee_id"/>
+                <filter name="filter_log_date" string="Date" date="log_date"/>
+                <filter name="today" string="Today"
+                        domain="[('log_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_by_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_by_categ" string="Product Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_by_shift" string="Shift" context="{'group_by': 'shift'}"/>
+                    <filter name="group_by_machine" string="Machine" context="{'group_by': 'machine_id'}"/>
+                    <filter name="group_by_day" string="Day" context="{'group_by': 'log_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fms_daily_production_report" model="ir.actions.act_window">
+        <field name="name">Daily Production Report</field>
+        <field name="res_model">fms.production.log.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_fms_production_log_line_search"/>
+        <field name="context">{'search_default_filter_log_date': 1}</field>
+    </record>
+
+    <record id="action_fms_yield_report" model="ir.actions.act_window">
+        <field name="name">Wheat Used vs Output (Yield)</field>
+        <field name="res_model">fms.production.log</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_fms_production_log_search"/>
+    </record>
+
+    <!-- Kept under Manufacturing too, where it was before -->
+    <menuitem id="menu_fms_production_log"
+              name="Production Logs"
+              parent="mrp.menu_mrp_reporting"
+              action="action_fms_production_log"
+              sequence="20"/>
+
+</odoo>

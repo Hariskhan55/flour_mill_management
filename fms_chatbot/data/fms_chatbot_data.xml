@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!--
+        The bot is an internal user (like OdooBot) so the owner can find it
+        under Discuss > Start a conversation. It has no password, so nobody
+        can log in as the bot, and only the basic employee rights: the bot
+        never reads data itself, every answer uses the asking user's rights.
+    -->
+    <record id="user_fms_chatbot" model="res.users">
+        <field name="name">Flour Mill Chat Room</field>
+        <field name="login">fms_chatbot</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user')])]"/>
+        <field name="notification_type">inbox</field>
+        <field name="image_1920" type="base64" file="fms_chatbot/static/description/icon.png"/>
+    </record>
+
+    <!-- Switch the bot on, set the administrator as owner and say hello -->
+    <function model="fms.chatbot" name="_install_setup"/>
+</odoo>

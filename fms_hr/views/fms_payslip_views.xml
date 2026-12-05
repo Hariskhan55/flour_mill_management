@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_fms_payslip_form" model="ir.ui.view">
+        <field name="name">fms.payslip.form</field>
+        <field name="model">fms.payslip</field>
+        <field name="arch" type="xml">
+            <form string="Payslip">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid"
+                            class="oe_highlight" invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'paid')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <button name="%(action_report_fms_payslip)d" type="action" string="Print Payslip"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="job_id"/>
+                            <field name="period_date" readonly="state != 'draft'"/>
+                            <field name="period_display" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="payment_method"/>
+                            <field name="payment_date" invisible="state not in ('confirmed', 'paid')"/>
+                        </group>
+                    </group>
+                    <group string="Attendance">
+                        <group>
+                            <field name="working_days" readonly="state != 'draft'"/>
+                            <field name="present_days" readonly="state != 'draft'"/>
+                            <field name="paid_leave_days" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="absent_days"/>
+                            <field name="deduct_absence" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Earnings">
+                        <group>
+                            <field name="basic_salary" readonly="state != 'draft'"/>
+                            <field name="allowances" readonly="state != 'draft'"/>
+                            <field name="overtime_amount" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="gross_salary"/>
+                        </group>
+                    </group>
+                    <group string="Deductions">
+                        <group>
+                            <field name="absence_deduction" invisible="not deduct_absence"/>
+                            <field name="other_deductions" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="advance_id"
+                                   invisible="not employee_id"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="advance_deduction_amount"
+                                   readonly="state != 'draft'"
+                                   invisible="not advance_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="net_salary" readonly="1" class="fw-bold fs-4"/>
+                        </group>
+                        <group string="Accounting" invisible="not move_id">
+                            <field name="move_id"/>
+                            <field name="payment_move_id" invisible="not payment_move_id"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_fms_payslip_list" model="ir.ui.view">
+        <field name="name">fms.payslip.list</field>
+        <field name="model">fms.payslip</field>
+        <field name="arch" type="xml">
+            <list string="Payslips" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="period_display"/>
+                <field name="job_id" optional="hide"/>
+                <field name="present_days" optional="show"/>
+                <field name="absent_days" optional="show"/>
+                <field name="basic_salary" sum="Total Basic"/>
+                <field name="allowances" sum="Total Allowances"/>
+                <field name="overtime_amount" sum="Total Overtime" optional="hide"/>
+                <field name="absence_deduction" sum="Total Absence" optional="hide"/>
+                <field name="other_deductions" sum="Total Deductions"/>
+                <field name="advance_deduction_amount" sum="Total Advance Recovery"/>
+                <field name="net_salary" sum="Total Net Salary"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'paid'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-muted="state in ('draft', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_fms_payslip_search" model="ir.ui.view">
+        <field name="name">fms.payslip.search</field>
+        <field name="model">fms.payslip</field>
+        <field name="arch" type="xml">
+            <search string="Search Payslips">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="period_display"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
+                <group>
+                    <filter name="group_by_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_by_period" string="Month" context="{'group_by': 'period_date:month'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_fms_payslip_pivot" model="ir.ui.view">
+        <field name="name">fms.payslip.pivot</field>
+        <field name="model">fms.payslip</field>
+        <field name="arch" type="xml">
+            <pivot string="Payroll Summary">
+                <field name="period_date" type="row" interval="month"/>
+                <field name="department_id" type="col"/>
+                <field name="gross_salary" type="measure"/>
+                <field name="advance_deduction_amount" type="measure"/>
+                <field name="net_salary" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_fms_payslip" model="ir.actions.act_window">
+        <field name="name">Payslips</field>
+        <field name="res_model">fms.payslip</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_fms_payslip_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">
+                Create a new payslip
+            </p>
+            <p>
+                Record an employee's monthly salary, allowances, deductions,
+                and any advance recovery, with an automatic Net Salary total.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_fms_payroll_summary" model="ir.actions.act_window">
+        <field name="name">Payroll Summary</field>
+        <field name="res_model">fms.payslip</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="domain">[('state', 'in', ('confirmed', 'paid'))]</field>
+    </record>
+
+    <!-- The menu is placed by views/fms_hr_menus.xml, under the Payroll app. -->
+
+</odoo>

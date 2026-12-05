@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Employees and Attendance are Odoo's own and stay in the Employees app.
+    Odoo Community has no payroll of its own, so payslips, salary advances and
+    the payroll summary get their own Payroll app instead of being repeated in
+    Employees and in Accounting. The root menu carries no groups: Odoo hides it
+    by itself for a user who can reach none of its children.
+-->
+<odoo>
+    <menuitem id="menu_fms_payroll_root" name="Payroll"
+              web_icon="fms_hr,static/description/icon.png"
+              sequence="54"/>
+
+    <menuitem id="menu_fms_payslip" name="Payslips"
+              parent="menu_fms_payroll_root" action="action_fms_payslip"
+              sequence="10" groups="hr.group_hr_user,fms_base.group_fms_accountant"/>
+
+    <menuitem id="menu_fms_payslip_generate" name="Generate Monthly Payslips"
+              parent="menu_fms_payroll_root" action="action_fms_payslip_generate"
+              sequence="20" groups="hr.group_hr_user"/>
+
+    <menuitem id="menu_fms_salary_advance" name="Salary Advances"
+              parent="menu_fms_payroll_root" action="action_fms_salary_advance"
+              sequence="30" groups="hr.group_hr_user,fms_base.group_fms_accountant"/>
+
+    <menuitem id="menu_fms_payroll_reporting" name="Reporting"
+              parent="menu_fms_payroll_root" sequence="80"/>
+
+    <menuitem id="menu_fms_report_payroll" name="Payroll Summary"
+              parent="menu_fms_payroll_reporting" action="action_fms_payroll_summary"
+              sequence="10" groups="hr.group_hr_user,fms_base.group_fms_accountant"/>
+</odoo>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extend Lot form: add wheat quality fields in a new tab -->
+    <record id="view_stock_lot_form_inherit_fms_wheat" model="ir.ui.view">
+        <field name="name">stock.lot.form.inherit.fms.wheat</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_group']" position="after">
+                <group string="Wheat Quality" name="fms_wheat_quality">
+                    <group>
+                        <field name="purchase_order_id" options="{'no_create': True}"/>
+                        <field name="weighbridge_entry_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="quality_grade"/>
+                        <field name="moisture_percentage"/>
+                        <field name="impurity_percentage"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Lot list: add quality_grade column -->
+    <record id="view_stock_lot_list_inherit_fms_wheat" model="ir.ui.view">
+        <field name="name">stock.lot.list.inherit.fms.wheat</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="quality_grade" optional="show"/>
+                <field name="moisture_percentage" optional="hide"/>
+                <field name="impurity_percentage" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Lot search: add quality_grade filter and group-by -->
+    <record id="view_stock_lot_search_inherit_fms_wheat" model="ir.ui.view">
+        <field name="name">stock.lot.search.inherit.fms.wheat</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="grade_a" string="Grade A" domain="[('quality_grade', '=', 'a')]"/>
+                <filter name="grade_b" string="Grade B" domain="[('quality_grade', '=', 'b')]"/>
+                <filter name="grade_c" string="Grade C" domain="[('quality_grade', '=', 'c')]"/>
+                <filter name="group_by_quality_grade" string="Quality Grade" context="{'group_by': 'quality_grade'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

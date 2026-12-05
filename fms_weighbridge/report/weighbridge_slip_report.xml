@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_weighbridge_slip" model="ir.actions.report">
+        <field name="name">Weighbridge Slip</field>
+        <field name="model">fms.weighbridge.entry</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fms_weighbridge.report_weighbridge_slip_document</field>
+        <field name="report_file">fms_weighbridge.report_weighbridge_slip_document</field>
+        <field name="print_report_name">'Weighbridge Slip - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_fms_weighbridge_entry"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

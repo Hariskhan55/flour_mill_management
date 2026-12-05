@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_fms_bilty_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Bilty (Goods Consignment Note)</h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Bilty No.:</strong> <span t-field="o.bilty_number"/><br/>
+                                <strong>Bilty Date:</strong> <span t-field="o.bilty_date"/><br/>
+                                <strong>Delivery:</strong> <span t-field="o.name"/><br/>
+                                <strong>Sale Order:</strong> <span t-field="o.origin"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Consignee (Dealer):</strong> <span t-field="o.partner_id.commercial_partner_id.name"/><br/>
+                                <span t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "phone"], "no_marker": True}'/>
+                                <strong>Destination:</strong> <span t-field="o.bilty_destination"/>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Transporter:</strong> <span t-field="o.transporter_name"/><br/>
+                                <strong>Vehicle No.:</strong> <span t-field="o.bilty_vehicle_number"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Driver:</strong> <span t-field="o.bilty_driver_name"/><br/>
+                                <strong>Driver Contact:</strong> <span t-field="o.bilty_driver_contact"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered mt-4">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-end">Bags</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th>Unit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.move_ids.filtered(lambda m: m.state != 'cancel')" t-as="move">
+                                    <td><span t-field="move.product_id.display_name"/></td>
+                                    <td class="text-end"><span t-esc="move.sale_line_id.bag_count or ''"/></td>
+                                    <td class="text-end"><span t-esc="move.quantity or move.product_uom_qty"/></td>
+                                    <td><span t-field="move.product_uom.name"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total</td>
+                                    <td class="text-end"><span t-field="o.fms_bag_count"/></td>
+                                    <td colspan="2"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <p>
+                            <strong>Freight:</strong> <span t-field="o.freight_amount"/>
+                            (<span t-field="o.freight_paid_by"/>)
+                        </p>
+
+                        <div class="row mt-5 pt-5">
+                            <div class="col-4 text-center">
+                                <p>_____________________</p>
+                                <p>For the Mill</p>
+                            </div>
+                            <div class="col-4 text-center">
+                                <p>_____________________</p>
+                                <p>Driver</p>
+                            </div>
+                            <div class="col-4 text-center">
+                                <p>_____________________</p>
+                                <p>Received by Dealer</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
