@@ -1,6 +1,13 @@
 __pycache__/
 *.pyc
+<<<<<<< HEAD
 *.pyo
 .idea/
 .vscode/
 *.log
+=======
+.env
+.idea/
+.vscode/
+.odoo/
+>>>>>>> github/main
